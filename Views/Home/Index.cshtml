@@ -1,8 +1,350 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model AyoraStyleHub.ViewModels.HomeViewModel
+
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="fashion-hero p-4 p-lg-5 mb-5">
+    <div class="row align-items-center g-4 position-relative">
+        <div class="col-lg-7">
+            <p class="hero-eyebrow mb-3">
+                AyoraStyleHub New Season
+            </p>
+
+            <h1 class="hero-title mb-3">
+                Wear your story with elegance.
+            </h1>
+
+            <p class="lead text-white-50 mb-4">
+                Discover women's and men's clothing, shoes, bags, watches,
+                sunglasses, jewelry, and complete outfit bundles with size
+                and color choices for every occasion.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   class="btn btn-ayora-gold btn-lg">
+                    <i class="bi bi-bag-heart"></i>
+                    Shop New Collection
+                </a>
+
+                <a asp-controller="OutfitBundles"
+                   asp-action="Index"
+                   class="btn btn-outline-light rounded-pill btn-lg fw-bold">
+                    <i class="bi bi-stars"></i>
+                    View Outfit Bundles
+                </a>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="row g-3">
+                <div class="col-6">
+                    <div class="hero-stat">
+                        <h2 class="fw-bold mb-0">24+</h2>
+                        <small>Fashion Products</small>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="hero-stat">
+                        <h2 class="fw-bold mb-0">8</h2>
+                        <small>Style Categories</small>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="hero-stat">
+                        <h2 class="fw-bold mb-0">Size</h2>
+                        <small>and Color Variants</small>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="hero-stat">
+                        <h2 class="fw-bold mb-0">COD</h2>
+                        <small>Cash on Delivery</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-5">
+    <div class="col-sm-6 col-xl-3">
+        <article class="feature-card h-100">
+            <span class="feature-icon mb-3">
+                <i class="bi bi-stars"></i>
+            </span>
+            <h5 class="fw-bold">New Arrivals</h5>
+            <p class="text-muted mb-0">
+                Fresh seasonal styles added for women and men.
+            </p>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="feature-card h-100">
+            <span class="feature-icon mb-3">
+                <i class="bi bi-rulers"></i>
+            </span>
+            <h5 class="fw-bold">Size and Color</h5>
+            <p class="text-muted mb-0">
+                Choose the right size and color before checkout.
+            </p>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="feature-card h-100">
+            <span class="feature-icon mb-3">
+                <i class="bi bi-truck"></i>
+            </span>
+            <h5 class="fw-bold">Free Delivery</h5>
+            <p class="text-muted mb-0">
+                Free delivery on orders of Rs. 5,000 or more.
+            </p>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="feature-card h-100">
+            <span class="feature-icon mb-3">
+                <i class="bi bi-cash-coin"></i>
+            </span>
+            <h5 class="fw-bold">Cash on Delivery</h5>
+            <p class="text-muted mb-0">
+                Pay safely when your fashion order arrives.
+            </p>
+        </article>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <p class="hero-eyebrow text-burgundy mb-1">
+                Shop by Category
+            </p>
+            <h2 class="section-title mb-0">
+                Find your style
+            </h2>
+        </div>
+
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn btn-ayora-outline">
+            View All Products
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var category in Model.Categories)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   asp-route-category="@category.Slug"
+                   class="category-card h-100">
+                    <img src="@category.ImageUrl"
+                         alt="@category.Name" />
+                    <div class="p-3">
+                        <h5 class="fw-bold mb-1">
+                            <i class="bi @category.IconClass text-burgundy"></i>
+                            @category.Name
+                        </h5>
+                        <p class="text-muted small mb-0">
+                            @category.Description
+                        </p>
+                    </div>
+                </a>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <p class="hero-eyebrow text-burgundy mb-1">
+                Just Landed
+            </p>
+            <h2 class="section-title mb-0">
+                New arrivals
+            </h2>
+        </div>
+
+        <a asp-controller="Shop"
+           asp-action="Index"
+           asp-route-newArrivalsOnly="true"
+           class="btn btn-ayora-outline">
+            Shop New Arrivals
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var product in Model.NewArrivals)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <partial name="_ProductCard" model="product" />
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <p class="hero-eyebrow text-burgundy mb-1">
+                Complete the Look
+            </p>
+            <h2 class="section-title mb-0">
+                Outfit bundles
+            </h2>
+        </div>
+
+        <a asp-controller="OutfitBundles"
+           asp-action="Index"
+           class="btn btn-ayora-outline">
+            View All Outfits
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var bundle in Model.OutfitBundles)
+        {
+            <div class="col-md-6 col-xl-4">
+                <article class="bundle-card h-100">
+                    <img src="@bundle.ImageUrl"
+                         alt="@bundle.Name"
+                         class="bundle-image" />
+                    <div class="p-4">
+                        <span class="badge bg-light text-dark border mb-2">
+                            @bundle.Audience • @bundle.Occasion
+                        </span>
+                        <h4 class="fw-bold">@bundle.Name</h4>
+                        <p class="text-muted">
+                            @bundle.Description
+                        </p>
+                        <div class="d-flex justify-content-between align-items-center gap-2">
+                            <strong class="price">
+                                Rs. @bundle.TotalPrice.ToString("N0")
+                            </strong>
+                            <a asp-controller="OutfitBundles"
+                               asp-action="Details"
+                               asp-route-id="@bundle.Id"
+                               class="btn btn-ayora-primary">
+                                View Outfit
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+        <div>
+            <p class="hero-eyebrow text-burgundy mb-1">
+                Limited Time
+            </p>
+            <h2 class="section-title mb-0">
+                Sale collection
+            </h2>
+        </div>
+
+        <a asp-controller="Shop"
+           asp-action="Index"
+           asp-route-saleOnly="true"
+           class="btn btn-ayora-outline">
+            Shop Sale
+        </a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var product in Model.SaleProducts)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <partial name="_ProductCard" model="product" />
+            </div>
+        }
+    </div>
+</section>
+
+<section class="row g-4 mb-5">
+    <div class="col-lg-6">
+        <div class="d-flex justify-content-between align-items-end gap-2 mb-4">
+            <div>
+                <p class="hero-eyebrow text-burgundy mb-1">
+                    Women
+                </p>
+                <h2 class="section-title mb-0">
+                    Elegant picks
+                </h2>
+            </div>
+            <a asp-controller="Shop"
+               asp-action="Index"
+               asp-route-audience="Women"
+               class="btn btn-ayora-outline btn-sm">
+                View Women
+            </a>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var product in Model.WomenProducts)
+            {
+                <div class="col-sm-6">
+                    <partial name="_ProductCard" model="product" />
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="d-flex justify-content-between align-items-end gap-2 mb-4">
+            <div>
+                <p class="hero-eyebrow text-burgundy mb-1">
+                    Men
+                </p>
+                <h2 class="section-title mb-0">
+                    Smart essentials
+                </h2>
+            </div>
+            <a asp-controller="Shop"
+               asp-action="Index"
+               asp-route-audience="Men"
+               class="btn btn-ayora-outline btn-sm">
+                View Men
+            </a>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var product in Model.MenProducts)
+            {
+                <div class="col-sm-6">
+                    <partial name="_ProductCard" model="product" />
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="fashion-hero p-4 p-lg-5 text-center">
+    <p class="hero-eyebrow mb-2">
+        Style Wishlist
+    </p>
+    <h2 class="hero-title mb-3">
+        Save the looks you love.
+    </h2>
+    <p class="lead text-white-50 mx-auto mb-4" style="max-width: 760px;">
+        Add products to your style wishlist, receive sale alerts,
+        and complete your outfit whenever you are ready.
+    </p>
+    <a asp-controller="Wishlist"
+       asp-action="Index"
+       class="btn btn-ayora-gold btn-lg">
+        <i class="bi bi-heart"></i>
+        Open Style Wishlist
+    </a>
+</section>

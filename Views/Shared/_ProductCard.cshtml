@@ -1,0 +1,267 @@
+@model AyoraStyleHub.Models.Product
+
+@{
+    var defaultVariant = Model.Variants
+        .Where(variant =>
+            variant.IsActive &&
+            variant.StockQuantity > 0)
+        .OrderBy(variant => variant.Size)
+        .ThenBy(variant => variant.Color)
+        .FirstOrDefault();
+
+    var sizes = Model.Variants
+        .Where(variant =>
+            variant.IsActive &&
+            !string.IsNullOrWhiteSpace(variant.Size))
+        .Select(variant => variant.Size!)
+        .Distinct()
+        .Take(5)
+        .ToList();
+
+    var colors = Model.Variants
+        .Where(variant =>
+            variant.IsActive &&
+            !string.IsNullOrWhiteSpace(variant.ColorHex))
+        .GroupBy(variant => variant.ColorHex)
+        .Select(group => group.First())
+        .Take(5)
+        .ToList();
+
+    var quantityId = $"quantity-{Model.Id}-{Guid.NewGuid():N}";
+}
+
+<article class="product-card">
+    <div class="product-image-wrap">
+        <a asp-controller="Shop"
+           asp-action="Details"
+           asp-route-id="@Model.Id">
+            <img src="@(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=900&q=80" : Model.ImageUrl)"
+                 alt="@Model.Name"
+                 class="product-image" />
+        </a>
+
+        <div class="product-badges">
+            @if (Model.IsNewArrival)
+            {
+                <span class="badge bg-dark">
+                    New Arrival
+                </span>
+            }
+
+            @if (Model.IsSale &&
+                 Model.DiscountPrice.HasValue)
+            {
+                <span class="badge bg-danger">
+                    Sale
+                </span>
+            }
+
+            @if (Model.IsFeatured)
+            {
+                <span class="badge bg-warning text-dark">
+                    Featured
+                </span>
+            }
+        </div>
+
+        <form asp-controller="Wishlist"
+              asp-action="Add"
+              method="post">
+            <input type="hidden"
+                   name="productId"
+                   value="@Model.Id" />
+            <button type="submit"
+                    class="wishlist-button"
+                    title="Add to Style Wishlist">
+                <i class="bi bi-heart"></i>
+            </button>
+        </form>
+    </div>
+
+    <div class="p-3 d-flex flex-column flex-grow-1">
+        <div class="d-flex flex-wrap gap-1 mb-2">
+            <span class="badge bg-light text-dark border">
+                @Model.Category.Name
+            </span>
+            <span class="badge bg-light text-dark border">
+                @Model.Audience
+            </span>
+            <span class="badge bg-light text-dark border">
+                @Model.Occasion
+            </span>
+        </div>
+
+        <h5 class="fw-bold mb-1">
+            <a asp-controller="Shop"
+               asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="text-dark">
+                @Model.Name
+            </a>
+        </h5>
+
+        <p class="text-muted small mb-2">
+            @Model.ShortDescription
+        </p>
+
+        <div class="small text-muted mb-2">
+            @if (!string.IsNullOrWhiteSpace(Model.Brand))
+            {
+                <span>
+                    <i class="bi bi-award"></i> @Model.Brand
+                </span>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Model.FabricOrMaterial))
+            {
+                <span class="ms-2">
+                    <i class="bi bi-layers"></i>
+                    @Model.FabricOrMaterial
+                </span>
+            }
+        </div>
+
+        @if (sizes.Any())
+        {
+            <div class="d-flex flex-wrap gap-1 mb-2">
+                @foreach (var size in sizes)
+                {
+                    <span class="size-chip">@size</span>
+                }
+            </div>
+        }
+
+        @if (colors.Any())
+        {
+            <div class="d-flex align-items-center gap-1 mb-3">
+                @foreach (var color in colors)
+                {
+                    <span class="color-dot"
+                          title="@color.Color"
+                          style="background: @color.ColorHex;"></span>
+                }
+            </div>
+        }
+
+        <div class="mt-auto">
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="price">
+                    Rs. @Model.SellingPrice.ToString("N0")
+                </span>
+
+                @if (Model.DiscountPrice.HasValue &&
+                     Model.DiscountPrice.Value < Model.Price)
+                {
+                    <span class="old-price">
+                        Rs. @Model.Price.ToString("N0")
+                    </span>
+                }
+            </div>
+
+            <p class="small mb-3">
+                @if (Model.IsInStock)
+                {
+                    <span class="text-success fw-bold">
+                        <i class="bi bi-check-circle"></i>
+                        In Stock (@Model.TotalStock)
+                    </span>
+                }
+                else
+                {
+                    <span class="text-danger fw-bold">
+                        <i class="bi bi-x-circle"></i>
+                        Out of Stock
+                    </span>
+                }
+            </p>
+
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <span class="small fw-bold">Quantity</span>
+
+                <div class="quantity-control">
+                    <button type="button"
+                            onclick="changeQuantity('@quantityId', -1)">
+                        −
+                    </button>
+                    <input id="@quantityId"
+                           type="number"
+                           value="1"
+                           min="@Model.MinimumOrderQuantity"
+                           max="@Model.MaximumOrderQuantity"
+                           readonly />
+                    <button type="button"
+                            onclick="changeQuantity('@quantityId', 1)">
+                        +
+                    </button>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2">
+                <form asp-controller="Checkout"
+                      asp-action="BuyNow"
+                      method="post">
+                    <input type="hidden"
+                           name="productId"
+                           value="@Model.Id" />
+                    <input type="hidden"
+                           name="productVariantId"
+                           value="@defaultVariant?.Id" />
+                    <input type="hidden"
+                           name="quantity"
+                           class="quantity-sync-@quantityId"
+                           value="1" />
+
+                    <button type="submit"
+                            class="btn btn-ayora-gold w-100"
+                            disabled="@(!Model.IsInStock)">
+                        <i class="bi bi-lightning-charge"></i>
+                        Buy Now
+                    </button>
+                </form>
+
+                <form asp-controller="Cart"
+                      asp-action="Add"
+                      method="post">
+                    <input type="hidden"
+                           name="productId"
+                           value="@Model.Id" />
+                    <input type="hidden"
+                           name="productVariantId"
+                           value="@defaultVariant?.Id" />
+                    <input type="hidden"
+                           name="quantity"
+                           class="quantity-sync-@quantityId"
+                           value="1" />
+
+                    <button type="submit"
+                            class="btn btn-ayora-primary w-100"
+                            disabled="@(!Model.IsInStock)">
+                        <i class="bi bi-bag-plus"></i>
+                        Add to Bag
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</article>
+
+<script>
+    function changeQuantity(inputId, change) {
+        const input = document.getElementById(inputId);
+
+        if (!input) {
+            return;
+        }
+
+        const min = parseInt(input.min || '1');
+        const max = parseInt(input.max || '5');
+        let value = parseInt(input.value || '1') + change;
+
+        value = Math.max(min, Math.min(max, value));
+        input.value = value;
+
+        document
+            .querySelectorAll('.quantity-sync-' + inputId)
+            .forEach(hidden => hidden.value = value);
+    }
+</script>
