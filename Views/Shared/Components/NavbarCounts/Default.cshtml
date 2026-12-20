@@ -1,0 +1,42 @@
+@model AyoraStyleHub.ViewComponents.NavbarCountsViewModel
+
+<div class="d-flex align-items-center gap-2">
+    <a asp-controller="Notifications"
+       asp-action="Index"
+       class="icon-button"
+       title="Notifications">
+        <i class="bi bi-bell"></i>
+        @if (Model.NotificationCount > 0)
+        {
+            <span class="icon-badge">
+                @Model.NotificationCount
+            </span>
+        }
+    </a>
+
+    <a asp-controller="Wishlist"
+       asp-action="Index"
+       class="icon-button"
+       title="Style Wishlist">
+        <i class="bi bi-heart"></i>
+        @if (Model.WishlistCount > 0)
+        {
+            <span class="icon-badge">
+                @Model.WishlistCount
+            </span>
+        }
+    </a>
+
+    <a asp-controller="Cart"
+       asp-action="Index"
+       class="icon-button"
+       title="Shopping Bag">
+        <i class="bi bi-bag"></i>
+        @if (Model.CartCount > 0)
+        {
+            <span class="icon-badge">
+                @Model.CartCount
+            </span>
+        }
+    </a>
+</div>
