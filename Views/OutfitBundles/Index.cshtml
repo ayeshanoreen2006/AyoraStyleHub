@@ -1,0 +1,126 @@
+@model AyoraStyleHub.ViewModels.OutfitBundleListViewModel
+
+@{
+    ViewData["Title"] = "Outfit Bundles";
+}
+
+<section class="fashion-hero p-4 p-lg-5 mb-4">
+    <p class="hero-eyebrow mb-2">Complete the Look</p>
+    <h1 class="hero-title mb-3">Outfit bundles.</h1>
+    <p class="lead text-white-50 mb-0">
+        Curated combinations for evenings, office days,
+        weekends, weddings, and festive occasions.
+    </p>
+</section>
+
+<form asp-controller="OutfitBundles"
+      asp-action="Index"
+      method="get"
+      class="fashion-card p-4 mb-4">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Audience</label>
+            <select name="audience"
+                    asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FashionAudience>()"
+                    class="form-select">
+                <option value="">All audiences</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Occasion</label>
+            <select name="occasion"
+                    asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FashionOccasion>()"
+                    class="form-select">
+                <option value="">All occasions</option>
+            </select>
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Season</label>
+            <select name="season"
+                    asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FashionSeason>()"
+                    class="form-select">
+                <option value="">All seasons</option>
+            </select>
+        </div>
+
+        <div class="col-md-3 d-grid gap-2">
+            <button type="submit" class="btn btn-ayora-primary">
+                <i class="bi bi-funnel"></i>
+                Apply Filters
+            </button>
+            <a asp-controller="OutfitBundles"
+               asp-action="Index"
+               class="btn btn-outline-secondary rounded-pill">
+                Clear Filters
+            </a>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Bundles.Any())
+{
+    <section class="fashion-card p-5 text-center">
+        <i class="bi bi-stars display-3 text-burgundy"></i>
+        <h3 class="fw-bold mt-3">No outfit bundles found</h3>
+        <p class="text-muted">
+            Try another audience, occasion, or season.
+        </p>
+    </section>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var bundle in Model.Bundles)
+        {
+            <div class="col-md-6 col-xl-4">
+                <article class="bundle-card h-100">
+                    <img src="@bundle.ImageUrl"
+                         alt="@bundle.Name"
+                         class="bundle-image" />
+
+                    <div class="p-4">
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            <span class="badge bg-light text-dark border">
+                                @bundle.Audience
+                            </span>
+                            <span class="badge bg-light text-dark border">
+                                @bundle.Occasion
+                            </span>
+                            <span class="badge bg-light text-dark border">
+                                @bundle.Season
+                            </span>
+                        </div>
+
+                        <h3 class="fw-bold">@bundle.Name</h3>
+                        <p class="text-muted">@bundle.Description</p>
+
+                        <ul class="list-unstyled small text-muted mb-3">
+                            @foreach (var item in bundle.Items)
+                            {
+                                <li>
+                                    <i class="bi bi-check-circle text-success"></i>
+                                    @item.Product.Name × @item.Quantity
+                                </li>
+                            }
+                        </ul>
+
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <strong class="price">
+                                Rs. @bundle.TotalPrice.ToString("N0")
+                            </strong>
+
+                            <a asp-controller="OutfitBundles"
+                               asp-action="Details"
+                               asp-route-id="@bundle.Id"
+                               class="btn btn-ayora-primary">
+                                View Outfit
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

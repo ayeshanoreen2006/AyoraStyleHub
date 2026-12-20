@@ -1,0 +1,140 @@
+@model AyoraStyleHub.ViewModels.OutfitBundleDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Bundle.Name;
+    var bundle = Model.Bundle;
+}
+
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a asp-controller="OutfitBundles" asp-action="Index">
+                Outfit Bundles
+            </a>
+        </li>
+        <li class="breadcrumb-item active">
+            @bundle.Name
+        </li>
+    </ol>
+</nav>
+
+<section class="row g-4 align-items-start mb-5">
+    <div class="col-lg-6">
+        <section class="fashion-card overflow-hidden sticky-top"
+                 style="top: 170px;">
+            <img src="@bundle.ImageUrl"
+                 alt="@bundle.Name"
+                 class="img-fluid w-100 object-fit-cover"
+                 style="height: 620px;" />
+        </section>
+    </div>
+
+    <div class="col-lg-6">
+        <section class="fashion-card p-4 p-lg-5">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge bg-light text-dark border">
+                    @bundle.Audience
+                </span>
+                <span class="badge bg-light text-dark border">
+                    @bundle.Occasion
+                </span>
+                <span class="badge bg-light text-dark border">
+                    @bundle.Season
+                </span>
+            </div>
+
+            <h1 class="section-title mb-3">
+                @bundle.Name
+            </h1>
+
+            <p class="lead text-muted">
+                @bundle.Description
+            </p>
+
+            <div class="price fs-2 mb-4">
+                Rs. @bundle.TotalPrice.ToString("N0")
+            </div>
+
+            <h4 class="fw-bold mb-3">
+                Included in this outfit
+            </h4>
+
+            <div class="d-grid gap-3 mb-4">
+                @foreach (var item in bundle.Items)
+                {
+                    <article class="d-flex gap-3 border rounded-4 p-3 bg-white">
+                        <img src="@item.Product.ImageUrl"
+                             alt="@item.Product.Name"
+                             class="rounded-4 object-fit-cover"
+                             style="width: 92px; height: 92px;" />
+
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between gap-2">
+                                <strong>
+                                    <a asp-controller="Shop"
+                                       asp-action="Details"
+                                       asp-route-id="@item.ProductId"
+                                       class="text-dark">
+                                        @item.Product.Name
+                                    </a>
+                                </strong>
+                                <strong class="text-burgundy">
+                                    Rs. @((item.Product.SellingPrice * item.Quantity).ToString("N0"))
+                                </strong>
+                            </div>
+
+                            <small class="text-muted d-block">
+                                @item.Product.Category.Name •
+                                Quantity @item.Quantity
+                            </small>
+
+                            @if (!string.IsNullOrWhiteSpace(item.ItemNote))
+                            {
+                                <small class="text-muted">
+                                    @item.ItemNote
+                                </small>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <form asp-controller="OutfitBundles"
+                  asp-action="AddToCart"
+                  asp-route-id="@bundle.Id"
+                  method="post">
+                <button type="submit"
+                        class="btn btn-ayora-primary btn-lg w-100">
+                    <i class="bi bi-bag-plus"></i>
+                    Add Complete Outfit to Bag
+                </button>
+            </form>
+
+            <div class="alert alert-light border rounded-4 mt-4 mb-0">
+                <i class="bi bi-info-circle text-burgundy"></i>
+                The first available size and color variant is selected
+                automatically. You can change individual products from
+                their detail pages before checkout.
+            </div>
+        </section>
+    </div>
+</section>
+
+<section class="fashion-hero p-4 p-lg-5 text-center">
+    <p class="hero-eyebrow mb-2">AyoraStyleHub</p>
+    <h2 class="hero-title mb-3">
+        One outfit. Zero confusion.
+    </h2>
+    <p class="lead text-white-50 mb-4">
+        Add the complete look to your bag and checkout with
+        Cash on Delivery.
+    </p>
+    <a asp-controller="Shop"
+       asp-action="Index"
+       class="btn btn-ayora-gold btn-lg">
+        Continue Shopping
+    </a>
+</section>
