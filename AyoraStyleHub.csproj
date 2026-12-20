@@ -16,4 +16,10 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16" />
   </ItemGroup>
 
+	<ItemGroup>
+		<Compile Remove="AyoraStyleHub.Tests\**\*.cs" />
+		<Content Remove="AyoraStyleHub.Tests\**\*" />
+		<None Remove="AyoraStyleHub.Tests\**\*" />
+	</ItemGroup>
+
 </Project>

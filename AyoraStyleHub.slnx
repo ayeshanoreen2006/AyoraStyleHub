@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="AyoraStyleHub.csproj" />
+  <Project Path="AyoraStyleHub.Tests/AyoraStyleHub.Tests.csproj" />
 </Solution>
