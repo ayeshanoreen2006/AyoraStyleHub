@@ -1,0 +1,245 @@
+@model AyoraStyleHub.ViewModels.ProfileViewModel
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<section class="fashion-hero p-4 p-lg-5 mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-4 position-relative">
+        @if (!string.IsNullOrWhiteSpace(Model.Profile?.ProfileImageUrl))
+        {
+            <img src="@Model.Profile.ProfileImageUrl"
+                 alt="@Model.User.FullName"
+                 class="rounded-circle object-fit-cover border border-3 border-warning"
+                 style="width: 120px; height: 120px;" />
+        }
+        else
+        {
+            <span class="rounded-circle d-inline-flex align-items-center justify-content-center bg-white text-burgundy fw-bold border border-3 border-warning"
+                  style="width: 120px; height: 120px; font-size: 3rem;">
+                @Model.User.FullName[..1]
+            </span>
+        }
+
+        <div>
+            <p class="hero-eyebrow mb-1">My AyoraStyleHub</p>
+            <h1 class="hero-title mb-2">@Model.User.FullName</h1>
+            <p class="text-white-50 mb-1">
+                <i class="bi bi-envelope"></i> @Model.User.Email
+            </p>
+            <p class="text-white-50 mb-0">
+                <i class="bi bi-telephone"></i>
+                @(Model.User.PhoneNumber ?? "Phone not added")
+            </p>
+        </div>
+    </div>
+</section>
+
+<section class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon mb-3">
+                <i class="bi bi-receipt"></i>
+            </span>
+            <h2 class="fw-bold">@Model.OrderCount</h2>
+            <p class="text-muted mb-0">Total Orders</p>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon mb-3">
+                <i class="bi bi-heart"></i>
+            </span>
+            <h2 class="fw-bold">@Model.WishlistCount</h2>
+            <p class="text-muted mb-0">Wishlist Products</p>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon mb-3">
+                <i class="bi bi-bell"></i>
+            </span>
+            <h2 class="fw-bold">@Model.NotificationCount</h2>
+            <p class="text-muted mb-0">Unread Notifications</p>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon mb-3">
+                <i class="bi bi-geo-alt"></i>
+            </span>
+            <h2 class="fw-bold">@Model.Addresses.Count</h2>
+            <p class="text-muted mb-0">Saved Addresses</p>
+        </article>
+    </div>
+</section>
+
+<div class="row g-4 align-items-start">
+    <section class="col-lg-5">
+        <section class="fashion-card p-4 mb-4">
+            <h3 class="fw-bold mb-3">Style Preferences</h3>
+
+            <dl class="row mb-0">
+                <dt class="col-sm-6">Clothing Size</dt>
+                <dd class="col-sm-6">
+                    @(Model.Profile?.PreferredClothingSize ?? "Not selected")
+                </dd>
+
+                <dt class="col-sm-6">Shoe Size</dt>
+                <dd class="col-sm-6">
+                    @(Model.Profile?.PreferredShoeSize ?? "Not selected")
+                </dd>
+
+                <dt class="col-sm-6">Style</dt>
+                <dd class="col-sm-6">
+                    @(Model.Profile?.StylePreference ?? "Elegant")
+                </dd>
+
+                <dt class="col-sm-6">Favorite Colors</dt>
+                <dd class="col-sm-6">
+                    @(Model.Profile?.FavoriteColors ?? "Not added")
+                </dd>
+
+                <dt class="col-sm-6">Sale Alerts</dt>
+                <dd class="col-sm-6">
+                    @(Model.Profile?.WantsSaleAlerts == true ? "On" : "Off")
+                </dd>
+
+                <dt class="col-sm-6">New Arrival Alerts</dt>
+                <dd class="col-sm-6">
+                    @(Model.Profile?.WantsNewArrivalAlerts == true ? "On" : "Off")
+                </dd>
+            </dl>
+        </section>
+
+        <section class="fashion-card p-4">
+            <h3 class="fw-bold mb-3">Account Actions</h3>
+            <div class="d-grid gap-2">
+                <a asp-controller="Account"
+                   asp-action="EditProfile"
+                   class="btn btn-ayora-primary">
+                    <i class="bi bi-pencil-square"></i>
+                    Edit Profile
+                </a>
+                <a asp-controller="Orders"
+                   asp-action="Index"
+                   class="btn btn-ayora-outline">
+                    <i class="bi bi-receipt"></i>
+                    My Orders
+                </a>
+                <a asp-controller="Wishlist"
+                   asp-action="Index"
+                   class="btn btn-ayora-outline">
+                    <i class="bi bi-heart"></i>
+                    Style Wishlist
+                </a>
+                <a asp-controller="Notifications"
+                   asp-action="Index"
+                   class="btn btn-ayora-outline">
+                    <i class="bi bi-bell"></i>
+                    Notifications
+                </a>
+                <a asp-controller="Account"
+                   asp-action="ChangePassword"
+                   class="btn btn-outline-secondary rounded-pill">
+                    <i class="bi bi-shield-lock"></i>
+                    Change Password
+                </a>
+            </div>
+        </section>
+    </section>
+
+    <section class="col-lg-7">
+        <section class="fashion-card p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h3 class="fw-bold mb-0">Delivery Addresses</h3>
+                <a asp-controller="Account"
+                   asp-action="AddAddress"
+                   class="btn btn-ayora-primary">
+                    <i class="bi bi-plus-circle"></i>
+                    Add Address
+                </a>
+            </div>
+
+            @if (!Model.Addresses.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-geo-alt display-3 text-burgundy"></i>
+                    <h4 class="fw-bold mt-3">No saved address</h4>
+                    <p class="text-muted">
+                        Add an address for faster checkout.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="d-grid gap-3">
+                    @foreach (var address in Model.Addresses)
+                    {
+                        <article class="border rounded-4 p-3 bg-white">
+                            <div class="d-flex flex-wrap justify-content-between gap-2">
+                                <div>
+                                    <strong>@address.FullName</strong>
+                                    @if (address.IsDefault)
+                                    {
+                                        <span class="badge bg-success ms-1">
+                                            Default
+                                        </span>
+                                    }
+                                    <p class="mb-1">@address.Phone</p>
+                                    <p class="mb-1">
+                                        @address.AddressLine1
+                                        @if (!string.IsNullOrWhiteSpace(address.AddressLine2))
+                                        {
+                                            <span>, @address.AddressLine2</span>
+                                        }
+                                    </p>
+                                    <p class="text-muted mb-0">
+                                        @address.Area @address.Landmark
+                                        @address.City, @address.Province
+                                        @address.PostalCode
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                <a asp-controller="Account"
+                                   asp-action="EditAddress"
+                                   asp-route-id="@address.Id"
+                                   class="btn btn-outline-primary rounded-pill btn-sm">
+                                    Edit
+                                </a>
+
+                                @if (!address.IsDefault)
+                                {
+                                    <form asp-controller="Account"
+                                          asp-action="SetDefaultAddress"
+                                          asp-route-id="@address.Id"
+                                          method="post">
+                                        <button type="submit"
+                                                class="btn btn-outline-success rounded-pill btn-sm">
+                                            Make Default
+                                        </button>
+                                    </form>
+                                }
+
+                                <form asp-controller="Account"
+                                      asp-action="DeleteAddress"
+                                      asp-route-id="@address.Id"
+                                      method="post">
+                                    <button type="submit"
+                                            class="btn btn-outline-danger rounded-pill btn-sm">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+    </section>
+</div>

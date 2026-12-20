@@ -1,0 +1,192 @@
+@model AyoraStyleHub.ViewModels.EditProfileViewModel
+
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="mb-4">
+    <p class="hero-eyebrow text-burgundy mb-1">My Account</p>
+    <h1 class="section-title mb-0">Edit Profile</h1>
+</div>
+
+<section class="fashion-card p-4 p-lg-5">
+    <form asp-controller="Account"
+          asp-action="EditProfile"
+          method="post"
+          enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-4 text-center">
+                @if (!string.IsNullOrWhiteSpace(Model.CurrentProfileImageUrl))
+                {
+                    <img src="@Model.CurrentProfileImageUrl"
+                         alt="Profile picture"
+                         class="rounded-circle object-fit-cover border border-3"
+                         style="width: 180px; height: 180px;" />
+                }
+                else
+                {
+                    <span class="rounded-circle d-inline-flex align-items-center justify-content-center bg-light text-burgundy border"
+                          style="width: 180px; height: 180px; font-size: 4rem;">
+                        <i class="bi bi-person"></i>
+                    </span>
+                }
+
+                <div class="text-start mt-4">
+                    <label asp-for="ProfileImage"
+                           class="form-label fw-bold"></label>
+                    <input asp-for="ProfileImage"
+                           type="file"
+                           accept=".jpg,.jpeg,.png,.webp"
+                           class="form-control" />
+                    <small class="text-muted">
+                        JPG, JPEG, PNG, or WEBP up to 5 MB.
+                    </small>
+                    <span asp-validation-for="ProfileImage"
+                          class="text-danger d-block"></span>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FullName"
+                               class="form-label fw-bold"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email"
+                               class="form-label fw-bold"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="PhoneNumber"
+                               class="form-label fw-bold"></label>
+                        <input asp-for="PhoneNumber" class="form-control" />
+                        <span asp-validation-for="PhoneNumber"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="AlternatePhone"
+                               class="form-label fw-bold"></label>
+                        <input asp-for="AlternatePhone" class="form-control" />
+                        <span asp-validation-for="AlternatePhone"
+                              class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="DateOfBirth"
+                               class="form-label fw-bold"></label>
+                        <input asp-for="DateOfBirth"
+                               type="date"
+                               class="form-control" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="Gender"
+                               class="form-label fw-bold"></label>
+                        <select asp-for="Gender" class="form-select">
+                            <option value="">Select gender</option>
+                            <option>Female</option>
+                            <option>Male</option>
+                            <option>Other</option>
+                            <option>Prefer not to say</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="StylePreference"
+                               class="form-label fw-bold"></label>
+                        <select asp-for="StylePreference" class="form-select">
+                            <option>Elegant</option>
+                            <option>Casual</option>
+                            <option>Formal</option>
+                            <option>Party</option>
+                            <option>Festive</option>
+                            <option>Minimal</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="PreferredClothingSize"
+                               class="form-label fw-bold"></label>
+                        <select asp-for="PreferredClothingSize"
+                                class="form-select">
+                            <option value="">Select size</option>
+                            <option>S</option>
+                            <option>M</option>
+                            <option>L</option>
+                            <option>XL</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="PreferredShoeSize"
+                               class="form-label fw-bold"></label>
+                        <select asp-for="PreferredShoeSize"
+                                class="form-select">
+                            <option value="">Select size</option>
+                            <option>40</option>
+                            <option>41</option>
+                            <option>42</option>
+                            <option>43</option>
+                            <option>44</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label asp-for="FavoriteColors"
+                               class="form-label fw-bold"></label>
+                        <input asp-for="FavoriteColors"
+                               class="form-control"
+                               placeholder="Burgundy, gold, black" />
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input asp-for="WantsSaleAlerts"
+                                   class="form-check-input" />
+                            <label asp-for="WantsSaleAlerts"
+                                   class="form-check-label"></label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input asp-for="WantsNewArrivalAlerts"
+                                   class="form-check-input" />
+                            <label asp-for="WantsNewArrivalAlerts"
+                                   class="form-check-label"></label>
+                        </div>
+                    </div>
+
+                    <div class="col-12 d-flex flex-wrap gap-2 mt-2">
+                        <button type="submit"
+                                class="btn btn-ayora-primary btn-lg">
+                            <i class="bi bi-save"></i>
+                            Save Profile
+                        </button>
+                        <a asp-controller="Account"
+                           asp-action="Profile"
+                           class="btn btn-outline-secondary rounded-pill btn-lg">
+                            Cancel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
