@@ -1,0 +1,147 @@
+@model AyoraStyleHub.ViewModels.WishlistViewModel
+
+@{
+    ViewData["Title"] = "Style Wishlist";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <p class="hero-eyebrow text-burgundy mb-1">
+            Saved Looks
+        </p>
+        <h1 class="section-title mb-0">
+            Style Wishlist
+        </h1>
+    </div>
+
+    <a asp-controller="Shop"
+       asp-action="Index"
+       class="btn btn-ayora-outline">
+        Continue Shopping
+    </a>
+</div>
+
+@if (!Model.Items.Any())
+{
+    <section class="fashion-card p-5 text-center">
+        <i class="bi bi-heart display-2 text-burgundy"></i>
+        <h3 class="fw-bold mt-3">Your style wishlist is empty</h3>
+        <p class="text-muted">
+            Save dresses, shoes, bags, and accessories you love.
+        </p>
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn btn-ayora-primary">
+            Explore Fashion
+        </a>
+    </section>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var item in Model.Items)
+        {
+            var defaultVariant = item.Product.Variants
+                .Where(variant =>
+                    variant.IsActive &&
+                    variant.StockQuantity > 0)
+                .OrderBy(variant => variant.Size)
+                .ThenBy(variant => variant.Color)
+                .FirstOrDefault();
+
+            <div class="col-sm-6 col-lg-4 col-xl-3">
+                <partial name="_ProductCard" model="item.Product" />
+
+                <section class="fashion-card p-3 mt-3">
+                    <form asp-controller="Wishlist"
+                          asp-action="Update"
+                          method="post">
+                        <input type="hidden"
+                               name="wishlistItemId"
+                               value="@item.Id" />
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">
+                                Priority
+                            </label>
+                            <select name="priority" class="form-select">
+                                @for (var priority = 1; priority <= 5; priority++)
+                                {
+                                    <option value="@priority"
+                                            selected="@(item.Priority == priority)">
+                                        @priority @(priority == 5 ? "- Must Have" : "")
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input name="notifyWhenOnSale"
+                                   value="true"
+                                   type="checkbox"
+                                   class="form-check-input"
+                                   checked="@item.NotifyWhenOnSale" />
+                            <label class="form-check-label">
+                                Notify me on sale
+                            </label>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-outline-secondary rounded-pill w-100 mb-2">
+                            Save Preference
+                        </button>
+                    </form>
+
+                    <div class="d-grid gap-2">
+                        <form asp-controller="Checkout"
+                              asp-action="BuyNow"
+                              method="post">
+                            <input type="hidden"
+                                   name="productId"
+                                   value="@item.ProductId" />
+                            <input type="hidden"
+                                   name="productVariantId"
+                                   value="@defaultVariant?.Id" />
+                            <input type="hidden"
+                                   name="quantity"
+                                   value="1" />
+                            <button type="submit"
+                                    class="btn btn-ayora-gold w-100"
+                                    disabled="@(!item.Product.IsInStock)">
+                                <i class="bi bi-lightning-charge"></i>
+                                Buy Now
+                            </button>
+                        </form>
+
+                        <form asp-controller="Wishlist"
+                              asp-action="MoveToCart"
+                              method="post">
+                            <input type="hidden"
+                                   name="wishlistItemId"
+                                   value="@item.Id" />
+                            <button type="submit"
+                                    class="btn btn-ayora-primary w-100"
+                                    disabled="@(!item.Product.IsInStock)">
+                                <i class="bi bi-bag-plus"></i>
+                                Move to Bag
+                            </button>
+                        </form>
+
+                        <form asp-controller="Wishlist"
+                              asp-action="Remove"
+                              method="post">
+                            <input type="hidden"
+                                   name="wishlistItemId"
+                                   value="@item.Id" />
+                            <button type="submit"
+                                    class="btn btn-outline-danger rounded-pill w-100">
+                                <i class="bi bi-trash"></i>
+                                Remove
+                            </button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        }
+    </div>
+}

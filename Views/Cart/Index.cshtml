@@ -1,0 +1,231 @@
+@model AyoraStyleHub.ViewModels.CartViewModel
+
+@{
+    ViewData["Title"] = "Shopping Bag";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <p class="hero-eyebrow text-burgundy mb-1">
+            Your Selection
+        </p>
+        <h1 class="section-title mb-0">
+            Shopping Bag
+        </h1>
+    </div>
+
+    <a asp-controller="Shop"
+       asp-action="Index"
+       class="btn btn-ayora-outline">
+        <i class="bi bi-arrow-left"></i>
+        Continue Shopping
+    </a>
+</div>
+
+@if (!Model.Items.Any())
+{
+    <section class="fashion-card p-5 text-center">
+        <i class="bi bi-bag display-2 text-burgundy"></i>
+        <h3 class="fw-bold mt-3">Your shopping bag is empty</h3>
+        <p class="text-muted">
+            Explore new arrivals and add your favorite styles.
+        </p>
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn btn-ayora-primary">
+            Shop Fashion Collection
+        </a>
+    </section>
+}
+else
+{
+    <div class="row g-4 align-items-start">
+        <section class="col-lg-8">
+            <div class="d-grid gap-3">
+                @foreach (var item in Model.Items)
+                {
+                    <article class="fashion-card p-3 p-md-4">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-sm-3">
+                                <img src="@(item.ProductVariant?.ImageUrl ?? item.Product.ImageUrl)"
+                                     alt="@item.Product.Name"
+                                     class="img-fluid rounded-4 object-fit-cover w-100"
+                                     style="height: 170px;" />
+                            </div>
+
+                            <div class="col-sm-9">
+                                <div class="d-flex flex-wrap justify-content-between gap-2">
+                                    <div>
+                                        <span class="badge bg-light text-dark border mb-2">
+                                            @item.Product.Category.Name
+                                        </span>
+                                        <h4 class="fw-bold mb-1">
+                                            <a asp-controller="Shop"
+                                               asp-action="Details"
+                                               asp-route-id="@item.ProductId"
+                                               class="text-dark">
+                                                @item.Product.Name
+                                            </a>
+                                        </h4>
+                                        <p class="text-muted mb-1">
+                                            @item.ProductVariant?.DisplayName
+                                        </p>
+                                        <p class="small text-muted mb-0">
+                                            SKU: @item.Product.Sku
+                                            @if (!string.IsNullOrWhiteSpace(item.CustomerNote))
+                                            {
+                                                <span> • Note: @item.CustomerNote</span>
+                                            }
+                                        </p>
+                                    </div>
+
+                                    <div class="text-md-end">
+                                        <div class="price">
+                                            Rs. @item.LineTotal.ToString("N0")
+                                        </div>
+                                        <small class="text-muted">
+                                            Rs. @item.UnitPrice.ToString("N0") each
+                                        </small>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                                    <form asp-controller="Cart"
+                                          asp-action="UpdateQuantity"
+                                          method="post"
+                                          class="d-flex align-items-center gap-2">
+                                        <input type="hidden"
+                                               name="cartItemId"
+                                               value="@item.Id" />
+
+                                        <div class="quantity-control">
+                                            <button type="submit"
+                                                    name="quantity"
+                                                    value="@(item.Quantity - 1)">
+                                                −
+                                            </button>
+                                            <input value="@item.Quantity" readonly />
+                                            <button type="submit"
+                                                    name="quantity"
+                                                    value="@(item.Quantity + 1)">
+                                                +
+                                            </button>
+                                        </div>
+                                    </form>
+
+                                    <form asp-controller="Checkout"
+                                          asp-action="BuyNow"
+                                          method="post">
+                                        <input type="hidden"
+                                               name="productId"
+                                               value="@item.ProductId" />
+                                        <input type="hidden"
+                                               name="productVariantId"
+                                               value="@item.ProductVariantId" />
+                                        <input type="hidden"
+                                               name="quantity"
+                                               value="@item.Quantity" />
+                                        <button type="submit"
+                                                class="btn btn-ayora-gold">
+                                            <i class="bi bi-lightning-charge"></i>
+                                            Buy Now
+                                        </button>
+                                    </form>
+
+                                    <form asp-controller="Cart"
+                                          asp-action="Remove"
+                                          method="post">
+                                        <input type="hidden"
+                                               name="cartItemId"
+                                               value="@item.Id" />
+                                        <button type="submit"
+                                                class="btn btn-outline-danger rounded-pill">
+                                            <i class="bi bi-trash"></i>
+                                            Remove
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+
+            <form asp-controller="Cart"
+                  asp-action="Clear"
+                  method="post"
+                  class="mt-3">
+                <button type="submit"
+                        class="btn btn-outline-secondary rounded-pill">
+                    <i class="bi bi-x-circle"></i>
+                    Clear Shopping Bag
+                </button>
+            </form>
+        </section>
+
+        <aside class="col-lg-4">
+            <section class="fashion-card p-4 sticky-top"
+                     style="top: 170px;">
+                <h3 class="fw-bold mb-3">Order Summary</h3>
+
+                <div class="mb-4">
+                    @if (Model.AmountForFreeDelivery > 0)
+                    {
+                        <p class="small text-muted">
+                            Add Rs. @Model.AmountForFreeDelivery.ToString("N0")
+                            more for free delivery.
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="small text-success fw-bold">
+                            <i class="bi bi-check-circle"></i>
+                            You have unlocked free delivery.
+                        </p>
+                    }
+
+                    <div class="progress rounded-pill" style="height: 12px;">
+                        <div class="progress-bar bg-success"
+                             role="progressbar"
+                             style="width: @Model.FreeDeliveryProgress%;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Subtotal</span>
+                    <strong>Rs. @Model.Subtotal.ToString("N0")</strong>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Delivery Fee</span>
+                    <strong>
+                        @(Model.DeliveryFee == 0
+                            ? "Free"
+                            : $"Rs. {Model.DeliveryFee:N0}")
+                    </strong>
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between fs-5 mb-4">
+                    <span class="fw-bold">Total</span>
+                    <strong class="text-burgundy">
+                        Rs. @Model.Total.ToString("N0")
+                    </strong>
+                </div>
+
+                <a asp-controller="Checkout"
+                   asp-action="Index"
+                   class="btn btn-ayora-primary btn-lg w-100 mb-2">
+                    <i class="bi bi-bag-check"></i>
+                    Proceed to Checkout
+                </a>
+
+                <p class="text-muted small text-center mb-0">
+                    Cash on Delivery available.
+                </p>
+            </section>
+        </aside>
+    </div>
+}
