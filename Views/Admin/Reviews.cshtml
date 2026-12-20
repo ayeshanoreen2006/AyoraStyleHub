@@ -1,0 +1,134 @@
+@model AyoraStyleHub.ViewModels.AdminReviewsViewModel
+
+@{
+    ViewData["Title"] = "Admin Reviews";
+}
+
+<div class="mb-4">
+    <p class="hero-eyebrow text-burgundy mb-1">Admin Panel</p>
+    <h1 class="section-title mb-0">Reviews</h1>
+</div>
+
+<partial name="_AdminNav" />
+
+<form asp-controller="Admin"
+      asp-action="Reviews"
+      method="get"
+      class="fashion-card p-3 mb-4">
+    <div class="row g-2">
+        <div class="col-md-7">
+            <input name="search"
+                   value="@Model.Search"
+                   class="form-control"
+                   placeholder="Search product, customer, or review title..." />
+        </div>
+        <div class="col-md-3">
+            <select name="approved" class="form-select">
+                <option value="">All reviews</option>
+                <option value="true"
+                        selected="@(Model.Approved == true)">
+                    Approved
+                </option>
+                <option value="false"
+                        selected="@(Model.Approved == false)">
+                    Pending / Hidden
+                </option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-ayora-primary">
+                <i class="bi bi-search"></i> Search
+            </button>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Reviews.Any())
+{
+    <section class="fashion-card p-5 text-center">
+        <i class="bi bi-star display-3 text-burgundy"></i>
+        <h3 class="fw-bold mt-3">No reviews found</h3>
+        <p class="text-muted mb-0">
+            Customer reviews will appear here for approval.
+        </p>
+    </section>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var review in Model.Reviews)
+        {
+            <article class="fashion-card p-4">
+                <div class="row g-3 align-items-start">
+                    <div class="col-lg-8">
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <span class="badge @(review.IsApproved ? "bg-success" : "bg-warning text-dark")">
+                                @(review.IsApproved ? "Approved" : "Pending / Hidden")
+                            </span>
+                            <span class="badge bg-light text-dark border">
+                                Quality @review.QualityRating/5
+                            </span>
+                            <span class="badge bg-light text-dark border">
+                                @review.FitFeedback
+                            </span>
+                            @if (!string.IsNullOrWhiteSpace(review.SizePurchased))
+                            {
+                                <span class="badge bg-light text-dark border">
+                                    Size @review.SizePurchased
+                                </span>
+                            }
+                        </div>
+
+                        <h4 class="fw-bold mb-1">@review.Title</h4>
+                        <p class="mb-2">
+                            @for (var star = 1; star <= 5; star++)
+                            {
+                                <i class="bi @(star <= review.Rating ? "bi-star-fill text-warning" : "bi-star text-muted")"></i>
+                            }
+                        </p>
+                        <p class="text-muted">@review.Comment</p>
+                        <p class="mb-0">
+                            <strong>@review.User.FullName</strong>
+                            reviewed
+                            <a asp-controller="Shop"
+                               asp-action="Details"
+                               asp-route-id="@review.ProductId">
+                                @review.Product.Name
+                            </a>
+                            <small class="text-muted">
+                                • @review.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")
+                                • Would recommend:
+                                @(review.WouldRecommend ? "Yes" : "No")
+                            </small>
+                        </p>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <div class="d-grid gap-2">
+                            <form asp-controller="Admin"
+                                  asp-action="ToggleReviewApproval"
+                                  asp-route-id="@review.Id"
+                                  method="post">
+                                <button type="submit"
+                                        class="btn @(review.IsApproved ? "btn-outline-warning" : "btn-ayora-primary") rounded-pill w-100">
+                                    @(review.IsApproved ? "Hide Review" : "Approve Review")
+                                </button>
+                            </form>
+
+                            <form asp-controller="Admin"
+                                  asp-action="DeleteReview"
+                                  asp-route-id="@review.Id"
+                                  method="post">
+                                <button type="submit"
+                                        class="btn btn-outline-danger rounded-pill w-100">
+                                    <i class="bi bi-trash"></i>
+                                    Delete Review
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}

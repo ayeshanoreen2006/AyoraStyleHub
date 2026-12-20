@@ -1,0 +1,136 @@
+@model AyoraStyleHub.ViewModels.AdminOrdersViewModel
+
+@{
+    ViewData["Title"] = "Admin Orders";
+}
+
+<div class="mb-4">
+    <p class="hero-eyebrow text-burgundy mb-1">Admin Panel</p>
+    <h1 class="section-title mb-0">Orders</h1>
+</div>
+
+<partial name="_AdminNav" />
+
+<form asp-controller="Admin"
+      asp-action="Orders"
+      method="get"
+      class="fashion-card p-3 mb-4">
+    <div class="row g-2">
+        <div class="col-md-7">
+            <input name="search"
+                   value="@Model.Search"
+                   class="form-control"
+                   placeholder="Search order number, customer, phone, or email..." />
+        </div>
+        <div class="col-md-3">
+            <select name="status"
+                    asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.OrderStatus>()"
+                    class="form-select">
+                <option value="">All statuses</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-ayora-primary">
+                <i class="bi bi-search"></i> Search
+            </button>
+        </div>
+    </div>
+</form>
+
+@if (!Model.Orders.Any())
+{
+    <section class="fashion-card p-5 text-center">
+        <i class="bi bi-receipt display-3 text-burgundy"></i>
+        <h3 class="fw-bold mt-3">No orders found</h3>
+        <p class="text-muted mb-0">
+            Customer orders will appear here.
+        </p>
+    </section>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var order in Model.Orders)
+        {
+            <article class="fashion-card p-4">
+                <div class="row g-3 align-items-start">
+                    <div class="col-lg-5">
+                        <h4 class="fw-bold mb-1">
+                            <a asp-controller="Orders"
+                               asp-action="Details"
+                               asp-route-id="@order.Id">
+                                @order.OrderNumber
+                            </a>
+                        </h4>
+                        <p class="mb-1">
+                            <strong>@order.CustomerName</strong>
+                            • @order.CustomerPhone
+                        </p>
+                        <p class="text-muted mb-1">
+                            @order.User.Email
+                        </p>
+                        <p class="text-muted mb-0">
+                            @order.DeliveryAddressLine1,
+                            @order.City, @order.Province
+                        </p>
+                    </div>
+
+                    <div class="col-lg-4">
+                        <p class="mb-1">
+                            <strong>Items:</strong>
+                            @order.Items.Sum(item => item.Quantity)
+                        </p>
+                        <p class="mb-1">
+                            <strong>Total:</strong>
+                            Rs. @order.TotalAmount.ToString("N0")
+                        </p>
+                        <p class="mb-1">
+                            <strong>Payment:</strong>
+                            Cash on Delivery •
+                            @(order.Payment?.Status.ToString() ?? "Pending")
+                        </p>
+                        <p class="text-muted mb-0">
+                            Placed @order.PlacedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                        </p>
+                    </div>
+
+                    <div class="col-lg-3">
+                        <span class="badge bg-light text-dark border mb-3">
+                            Current: @order.Status
+                        </span>
+
+                        <form asp-controller="Admin"
+                              asp-action="UpdateOrderStatus"
+                              asp-route-id="@order.Id"
+                              method="post">
+                            <label class="form-label fw-bold">
+                                Update Status
+                            </label>
+                            <select name="status"
+                                    asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.OrderStatus>()"
+                                    class="form-select mb-2"></select>
+                            <button type="submit"
+                                    class="btn btn-ayora-primary w-100">
+                                <i class="bi bi-arrow-repeat"></i>
+                                Update Order
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="d-flex flex-wrap gap-2">
+                    @foreach (var item in order.Items)
+                    {
+                        <span class="badge bg-light text-dark border p-2">
+                            @item.ProductName
+                            (@item.Size, @item.Color)
+                            × @item.Quantity
+                        </span>
+                    }
+                </div>
+            </article>
+        }
+    </div>
+}

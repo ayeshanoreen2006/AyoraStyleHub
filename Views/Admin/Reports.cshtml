@@ -1,0 +1,156 @@
+@model AyoraStyleHub.ViewModels.AdminReportsViewModel
+
+@{
+    ViewData["Title"] = "Admin Reports";
+}
+
+<div class="mb-4">
+    <p class="hero-eyebrow text-burgundy mb-1">Admin Panel</p>
+    <h1 class="section-title mb-0">Reports</h1>
+</div>
+
+<partial name="_AdminNav" />
+
+<section class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-4">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon mb-3">
+                <i class="bi bi-receipt"></i>
+            </span>
+            <h2 class="fw-bold">@Model.TotalOrders</h2>
+            <p class="text-muted mb-0">Total Orders</p>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon mb-3">
+                <i class="bi bi-cash-stack"></i>
+            </span>
+            <h2 class="fw-bold">
+                Rs. @Model.TotalSales.ToString("N0")
+            </h2>
+            <p class="text-muted mb-0">Delivered Sales</p>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon mb-3">
+                <i class="bi bi-calculator"></i>
+            </span>
+            <h2 class="fw-bold">
+                Rs. @Model.AverageOrderValue.ToString("N0")
+            </h2>
+            <p class="text-muted mb-0">Average Delivered Order</p>
+        </article>
+    </div>
+</section>
+
+<div class="row g-4 align-items-start">
+    <section class="col-lg-7">
+        <section class="fashion-card p-4 mb-4">
+            <h3 class="fw-bold mb-3">Product-Wise Sales</h3>
+
+            @if (!Model.ProductSales.Any())
+            {
+                <p class="text-muted mb-0">
+                    Delivered product sales will appear here.
+                </p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity Sold</th>
+                                <th class="text-end">Sales</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model.ProductSales)
+                            {
+                                <tr>
+                                    <td><strong>@product.ProductName</strong></td>
+                                    <td>@product.QuantitySold</td>
+                                    <td class="text-end fw-bold">
+                                        Rs. @product.Sales.ToString("N0")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="fashion-card p-4">
+            <h3 class="fw-bold mb-3">Category-Wise Sales</h3>
+
+            @if (!Model.CategorySales.Any())
+            {
+                <p class="text-muted mb-0">
+                    Category sales will appear after delivery.
+                </p>
+            }
+            else
+            {
+                <div class="d-grid gap-2">
+                    @foreach (var category in Model.CategorySales.OrderByDescending(item => item.Value))
+                    {
+                        <div class="d-flex justify-content-between border rounded-4 p-3 bg-white">
+                            <span>@category.Key</span>
+                            <strong class="text-burgundy">
+                                Rs. @category.Value.ToString("N0")
+                            </strong>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </section>
+
+    <section class="col-lg-5">
+        <section class="fashion-card p-4 mb-4">
+            <h3 class="fw-bold mb-3">Audience-Wise Sales</h3>
+
+            @if (!Model.AudienceSales.Any())
+            {
+                <p class="text-muted mb-0">
+                    Audience sales will appear after delivery.
+                </p>
+            }
+            else
+            {
+                <div class="d-grid gap-2">
+                    @foreach (var audience in Model.AudienceSales.OrderByDescending(item => item.Value))
+                    {
+                        <div class="d-flex justify-content-between border rounded-4 p-3 bg-white">
+                            <span>@audience.Key</span>
+                            <strong class="text-burgundy">
+                                Rs. @audience.Value.ToString("N0")
+                            </strong>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="fashion-card p-4">
+            <h3 class="fw-bold mb-3">Order Status Report</h3>
+            <div class="d-grid gap-2">
+                @foreach (var status in Enum.GetValues<AyoraStyleHub.Models.OrderStatus>())
+                {
+                    <div class="d-flex justify-content-between border rounded-4 p-3 bg-white">
+                        <span>@status</span>
+                        <strong>
+                            @(Model.OrderStatusCounts.TryGetValue(status, out var count) ? count : 0)
+                        </strong>
+                    </div>
+                }
+            </div>
+        </section>
+    </section>
+</div>
