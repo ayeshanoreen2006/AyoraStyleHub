@@ -1,0 +1,517 @@
+@model AyoraStyleHub.ViewModels.ProductDetailsViewModel
+
+@{
+    ViewData["Title"] = Model.Product.Name;
+    var product = Model.Product;
+    var variants = product.Variants
+        .Where(variant => variant.IsActive)
+        .OrderBy(variant => variant.Size)
+        .ThenBy(variant => variant.Color)
+        .ToList();
+}
+
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a asp-controller="Home" asp-action="Index">Home</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a asp-controller="Shop" asp-action="Index">Shop</a>
+        </li>
+        <li class="breadcrumb-item">
+            <a asp-controller="Shop"
+               asp-action="Index"
+               asp-route-category="@product.Category.Slug">
+                @product.Category.Name
+            </a>
+        </li>
+        <li class="breadcrumb-item active">
+            @product.Name
+        </li>
+    </ol>
+</nav>
+
+<section class="row g-4 align-items-start mb-5">
+    <div class="col-lg-6">
+        <section class="fashion-card overflow-hidden sticky-top"
+                 style="top: 170px;">
+            <img src="@product.ImageUrl"
+                 alt="@product.Name"
+                 class="img-fluid w-100 object-fit-cover"
+                 style="height: 620px;" />
+        </section>
+    </div>
+
+    <div class="col-lg-6">
+        <section class="fashion-card p-4 p-lg-5">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+                <span class="badge bg-light text-dark border">
+                    @product.Category.Name
+                </span>
+                <span class="badge bg-light text-dark border">
+                    @product.Audience
+                </span>
+                <span class="badge bg-light text-dark border">
+                    @product.SeasonLabel
+                </span>
+                <span class="badge bg-light text-dark border">
+                    @product.Occasion
+                </span>
+
+                @if (product.IsNewArrival)
+                {
+                    <span class="badge bg-dark">New Arrival</span>
+                }
+
+                @if (product.IsSale)
+                {
+                    <span class="badge bg-danger">Sale</span>
+                }
+            </div>
+
+            <h1 class="section-title mb-2">@product.Name</h1>
+
+            <p class="text-muted">
+                SKU: @product.Sku
+                @if (!string.IsNullOrWhiteSpace(product.Brand))
+                {
+                    <span> • Brand: @product.Brand</span>
+                }
+            </p>
+
+            <p class="mb-3">
+                @for (var star = 1; star <= 5; star++)
+                {
+                    <i class="bi @(star <= Math.Round(Model.AverageRating) ? "bi-star-fill text-warning" : "bi-star text-muted")"></i>
+                }
+                <span class="ms-2 text-muted">
+                    @Model.AverageRating.ToString("0.0") rating •
+                    @Model.Reviews.Count reviews •
+                    Quality @Model.AverageQualityRating.ToString("0.0")/5
+                </span>
+            </p>
+
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <span class="price fs-2">
+                    Rs. @product.SellingPrice.ToString("N0")
+                </span>
+
+                @if (product.DiscountPrice.HasValue &&
+                     product.DiscountPrice.Value < product.Price)
+                {
+                    <span class="old-price fs-5">
+                        Rs. @product.Price.ToString("N0")
+                    </span>
+                }
+            </div>
+
+            <p class="lead text-muted">
+                @product.ShortDescription
+            </p>
+
+            <div class="row g-3 my-4">
+                <div class="col-sm-6">
+                    <div class="border rounded-4 p-3 bg-white h-100">
+                        <small class="text-muted d-block">Stock</small>
+                        <strong>
+                            @(product.IsInStock
+                                ? $"{product.TotalStock} available"
+                                : "Out of stock")
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <div class="border rounded-4 p-3 bg-white h-100">
+                        <small class="text-muted d-block">Fit</small>
+                        <strong>@product.FitType</strong>
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <div class="border rounded-4 p-3 bg-white h-100">
+                        <small class="text-muted d-block">
+                            Fabric / Material
+                        </small>
+                        <strong>
+                            @(product.FabricOrMaterial ?? "Premium finish")
+                        </strong>
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <div class="border rounded-4 p-3 bg-white h-100">
+                        <small class="text-muted d-block">
+                            Product Type
+                        </small>
+                        <strong>@product.ProductType</strong>
+                    </div>
+                </div>
+            </div>
+
+            <form id="productActionForm" method="post">
+                <input type="hidden"
+                       name="productId"
+                       value="@product.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        Select Size and Color
+                    </label>
+
+                    <select name="productVariantId"
+                            class="form-select"
+                            required>
+                        @foreach (var variant in variants)
+                        {
+                            <option value="@variant.Id"
+                                    disabled="@(variant.StockQuantity <= 0)">
+                                @variant.DisplayName
+                                — Stock @variant.StockQuantity
+                                @if (variant.PriceAdjustment != 0)
+                                {
+                                    <span>
+                                        (@(variant.PriceAdjustment > 0 ? "+" : "")
+                                        Rs. @variant.PriceAdjustment.ToString("N0"))
+                                    </span>
+                                }
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        Quantity
+                    </label>
+
+                    <div class="quantity-control">
+                        <button type="button"
+                                onclick="changeDetailsQuantity(-1)">
+                            −
+                        </button>
+                        <input id="detailsQuantity"
+                               name="quantity"
+                               type="number"
+                               value="1"
+                               min="@product.MinimumOrderQuantity"
+                               max="@product.MaximumOrderQuantity"
+                               readonly />
+                        <button type="button"
+                                onclick="changeDetailsQuantity(1)">
+                            +
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        Order Note
+                    </label>
+                    <input name="customerNote"
+                           class="form-control"
+                           placeholder="Optional note for packing or delivery" />
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit"
+                            class="btn btn-ayora-gold btn-lg"
+                            formaction="@Url.Action("BuyNow", "Checkout")"
+                            disabled="@(!product.IsInStock)">
+                        <i class="bi bi-lightning-charge"></i>
+                        Buy Now
+                    </button>
+
+                    <button type="submit"
+                            class="btn btn-ayora-primary btn-lg"
+                            formaction="@Url.Action("Add", "Cart")"
+                            disabled="@(!product.IsInStock)">
+                        <i class="bi bi-bag-plus"></i>
+                        Add to Bag
+                    </button>
+                </div>
+            </form>
+
+            <form asp-controller="Wishlist"
+                  asp-action="Add"
+                  method="post"
+                  class="mt-2">
+                <input type="hidden"
+                       name="productId"
+                       value="@product.Id" />
+                <button type="submit"
+                        class="btn btn-ayora-outline w-100">
+                    <i class="bi bi-heart"></i>
+                    Add to Style Wishlist
+                </button>
+            </form>
+
+            <div class="alert alert-light border rounded-4 mt-4 mb-0">
+                <i class="bi bi-truck text-burgundy"></i>
+                Free delivery on orders of Rs. 5,000+.
+                Cash on Delivery is available.
+            </div>
+        </section>
+    </div>
+</section>
+
+<section class="row g-4 mb-5">
+    <div class="col-lg-4">
+        <section class="fashion-card p-4 h-100">
+            <h3 class="fw-bold">
+                <i class="bi bi-card-text text-burgundy"></i>
+                Description
+            </h3>
+            <p class="text-muted mb-0">
+                @product.Description
+            </p>
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <section class="fashion-card p-4 h-100">
+            <h3 class="fw-bold">
+                <i class="bi bi-rulers text-burgundy"></i>
+                Size Guide
+            </h3>
+            <p class="text-muted mb-0">
+                @product.SizeGuide
+            </p>
+        </section>
+    </div>
+
+    <div class="col-lg-4">
+        <section class="fashion-card p-4 h-100">
+            <h3 class="fw-bold">
+                <i class="bi bi-heart-pulse text-burgundy"></i>
+                Care Instructions
+            </h3>
+            <p class="text-muted mb-0">
+                @product.CareInstructions
+            </p>
+        </section>
+    </div>
+</section>
+
+<section class="row g-4 align-items-start mb-5">
+    <div class="col-lg-7">
+        <h2 class="section-title mb-4">
+            Customer Reviews
+        </h2>
+
+        @if (!Model.Reviews.Any())
+        {
+            <section class="fashion-card p-5 text-center">
+                <i class="bi bi-star display-3 text-burgundy"></i>
+                <h4 class="fw-bold mt-3">No reviews yet</h4>
+                <p class="text-muted mb-0">
+                    Delivered customers can share size, fit, and quality feedback.
+                </p>
+            </section>
+        }
+        else
+        {
+            <div class="d-grid gap-3">
+                @foreach (var review in Model.Reviews)
+                {
+                    <article class="fashion-card p-4">
+                        <div class="d-flex justify-content-between gap-3">
+                            <div>
+                                <strong>@review.User.FullName</strong>
+                                <br />
+                                <small class="text-muted">
+                                    @review.CreatedAt.ToString("dd MMM yyyy")
+                                    @if (!string.IsNullOrWhiteSpace(review.SizePurchased))
+                                    {
+                                        <span> • Size @review.SizePurchased</span>
+                                    }
+                                    • @review.FitFeedback
+                                </small>
+                            </div>
+
+                            <span class="badge bg-light text-dark border align-self-start">
+                                Quality @review.QualityRating/5
+                            </span>
+                        </div>
+
+                        <p class="mt-3 mb-1">
+                            @for (var star = 1; star <= 5; star++)
+                            {
+                                <i class="bi @(star <= review.Rating ? "bi-star-fill text-warning" : "bi-star text-muted")"></i>
+                            }
+                        </p>
+
+                        <h5 class="fw-bold">@review.Title</h5>
+                        <p class="text-muted mb-1">@review.Comment</p>
+                        <small>
+                            Would recommend:
+                            <strong>
+                                @(review.WouldRecommend ? "Yes" : "No")
+                            </strong>
+                        </small>
+                    </article>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-5">
+        <section class="fashion-card p-4 sticky-top"
+                 style="top: 170px;">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-pencil-square text-burgundy"></i>
+                Write a Review
+            </h3>
+
+            @if (!User.Identity?.IsAuthenticated == true)
+            {
+                <p class="text-muted">
+                    Login after delivery to review this product.
+                </p>
+                <a asp-area="Identity"
+                   asp-page="/Account/Login"
+                   class="btn btn-ayora-primary w-100">
+                    Customer Login
+                </a>
+            }
+            else if (Model.HasReviewed)
+            {
+                <div class="alert alert-success rounded-4 mb-0">
+                    You have already reviewed this product.
+                </div>
+            }
+            else if (!Model.CanReview)
+            {
+                <div class="alert alert-light border rounded-4 mb-0">
+                    Reviews are available after this product is delivered.
+                </div>
+            }
+            else
+            {
+                <form asp-controller="Reviews"
+                      asp-action="Create"
+                      method="post">
+                    <input type="hidden"
+                           name="productId"
+                           value="@product.Id" />
+
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label fw-bold">
+                                Rating
+                            </label>
+                            <select name="rating" class="form-select">
+                                <option value="5">5 Stars</option>
+                                <option value="4">4 Stars</option>
+                                <option value="3">3 Stars</option>
+                                <option value="2">2 Stars</option>
+                                <option value="1">1 Star</option>
+                            </select>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label fw-bold">
+                                Quality
+                            </label>
+                            <select name="qualityRating" class="form-select">
+                                <option value="5">5 / 5</option>
+                                <option value="4">4 / 5</option>
+                                <option value="3">3 / 5</option>
+                                <option value="2">2 / 5</option>
+                                <option value="1">1 / 5</option>
+                            </select>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label fw-bold">
+                                Fit Feedback
+                            </label>
+                            <select name="fitFeedback"
+                                    asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FitFeedback>()"
+                                    class="form-select"></select>
+                        </div>
+
+                        <div class="col-6">
+                            <label class="form-label fw-bold">
+                                Size Purchased
+                            </label>
+                            <input name="sizePurchased"
+                                   class="form-control"
+                                   placeholder="M, L, 42..." />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">
+                                Review Title
+                            </label>
+                            <input name="title"
+                                   class="form-control"
+                                   required />
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">
+                                Comment
+                            </label>
+                            <textarea name="comment"
+                                      class="form-control"
+                                      rows="4"
+                                      required></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input name="wouldRecommend"
+                                       value="true"
+                                       type="checkbox"
+                                       class="form-check-input"
+                                       checked />
+                                <label class="form-check-label">
+                                    I would recommend this product
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit"
+                                    class="btn btn-ayora-primary w-100">
+                                Submit Review
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            }
+        </section>
+    </div>
+</section>
+
+@if (Model.RelatedProducts.Any())
+{
+    <section>
+        <h2 class="section-title mb-4">
+            You may also like
+        </h2>
+
+        <div class="row g-4">
+            @foreach (var related in Model.RelatedProducts)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <partial name="_ProductCard" model="related" />
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@section Scripts {
+    <script>
+        function changeDetailsQuantity(change) {
+            const input = document.getElementById('detailsQuantity');
+            const min = parseInt(input.min || '1');
+            const max = parseInt(input.max || '5');
+            let value = parseInt(input.value || '1') + change;
+            value = Math.max(min, Math.min(max, value));
+            input.value = value;
+        }
+    </script>
+}

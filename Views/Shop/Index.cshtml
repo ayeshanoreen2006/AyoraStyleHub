@@ -1,0 +1,304 @@
+@model AyoraStyleHub.ViewModels.ShopViewModel
+
+@{
+    ViewData["Title"] = "Shop";
+}
+
+<section class="fashion-hero p-4 p-lg-5 mb-4">
+    <p class="hero-eyebrow mb-2">AyoraStyleHub Collection</p>
+    <h1 class="hero-title mb-3">Shop your style.</h1>
+    <p class="lead text-white-50 mb-0">
+        Filter by audience, category, season, occasion, size, color,
+        fit, price, sale, and new arrivals.
+    </p>
+</section>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a asp-controller="Shop"
+       asp-action="Index"
+       class="category-pill @(string.IsNullOrWhiteSpace(Model.Category) ? "active" : "")">
+        All Categories
+    </a>
+
+    @foreach (var category in Model.Categories)
+    {
+        <a asp-controller="Shop"
+           asp-action="Index"
+           asp-route-category="@category.Slug"
+           class="category-pill @(Model.Category == category.Slug ? "active" : "")">
+            <i class="bi @category.IconClass"></i>
+            @category.Name
+        </a>
+    }
+</div>
+
+<div class="row g-4 align-items-start">
+    <aside class="col-lg-3">
+        <form asp-controller="Shop"
+              asp-action="Index"
+              method="get"
+              class="fashion-card p-4 sticky-top"
+              style="top: 170px;">
+            <h4 class="fw-bold mb-3">
+                <i class="bi bi-sliders text-burgundy"></i>
+                Filters
+            </h4>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Search</label>
+                <input name="search"
+                       value="@Model.Search"
+                       class="form-control"
+                       placeholder="Name, SKU, brand..." />
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Category</label>
+                <select name="category" class="form-select">
+                    <option value="">All categories</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Slug"
+                                selected="@(Model.Category == category.Slug)">
+                            @category.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Audience</label>
+                <select name="audience"
+                        asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FashionAudience>()"
+                        class="form-select">
+                    <option value="">All audiences</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Season</label>
+                <select name="season"
+                        asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FashionSeason>()"
+                        class="form-select">
+                    <option value="">All seasons</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Occasion</label>
+                <select name="occasion"
+                        asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FashionOccasion>()"
+                        class="form-select">
+                    <option value="">All occasions</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Product Type</label>
+                <select name="productType"
+                        asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FashionProductType>()"
+                        class="form-select">
+                    <option value="">All types</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Fit</label>
+                <select name="fitType"
+                        asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FitType>()"
+                        class="form-select">
+                    <option value="">All fits</option>
+                </select>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label fw-bold">Size</label>
+                    <select name="size" class="form-select">
+                        <option value="">Any</option>
+                        @foreach (var size in new[] { "S", "M", "L", "XL", "40", "41", "42", "43", "44", "Standard" })
+                        {
+                            <option value="@size"
+                                    selected="@(Model.Size == size)">
+                                @size
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-6">
+                    <label class="form-label fw-bold">Color</label>
+                    <select name="color" class="form-select">
+                        <option value="">Any</option>
+                        @foreach (var color in new[] { "Black", "White", "Maroon", "Gold", "Silver", "Rose Gold" })
+                        {
+                            <option value="@color"
+                                    selected="@(Model.Color == color)">
+                                @color
+                            </option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label fw-bold">Min Price</label>
+                    <input name="minPrice"
+                           value="@Model.MinPrice"
+                           type="number"
+                           min="0"
+                           class="form-control" />
+                </div>
+
+                <div class="col-6">
+                    <label class="form-label fw-bold">Max Price</label>
+                    <input name="maxPrice"
+                           value="@Model.MaxPrice"
+                           type="number"
+                           min="0"
+                           class="form-control" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-bold">Sort By</label>
+                <select name="sort" class="form-select">
+                    <option value="featured" selected="@(Model.Sort == "featured")">
+                        Featured
+                    </option>
+                    <option value="newest" selected="@(Model.Sort == "newest")">
+                        Newest
+                    </option>
+                    <option value="price-low" selected="@(Model.Sort == "price-low")">
+                        Price: Low to High
+                    </option>
+                    <option value="price-high" selected="@(Model.Sort == "price-high")">
+                        Price: High to Low
+                    </option>
+                    <option value="name" selected="@(Model.Sort == "name")">
+                        Name A-Z
+                    </option>
+                </select>
+            </div>
+
+            <div class="form-check form-switch mb-2">
+                <input name="inStockOnly"
+                       value="true"
+                       type="checkbox"
+                       class="form-check-input"
+                       checked="@Model.InStockOnly" />
+                <label class="form-check-label">
+                    In stock only
+                </label>
+            </div>
+
+            <div class="form-check form-switch mb-2">
+                <input name="saleOnly"
+                       value="true"
+                       type="checkbox"
+                       class="form-check-input"
+                       checked="@Model.SaleOnly" />
+                <label class="form-check-label">
+                    Sale only
+                </label>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+                <input name="newArrivalsOnly"
+                       value="true"
+                       type="checkbox"
+                       class="form-check-input"
+                       checked="@Model.NewArrivalsOnly" />
+                <label class="form-check-label">
+                    New arrivals only
+                </label>
+            </div>
+
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-ayora-primary">
+                    <i class="bi bi-funnel"></i>
+                    Apply Filters
+                </button>
+
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary rounded-pill">
+                    Clear Filters
+                </a>
+            </div>
+        </form>
+    </aside>
+
+    <section class="col-lg-9">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h2 class="section-title mb-0">Fashion Collection</h2>
+            <span class="badge bg-light text-dark border">
+                @Model.TotalProducts products found
+            </span>
+        </div>
+
+        @if (!Model.Products.Any())
+        {
+            <section class="fashion-card p-5 text-center">
+                <i class="bi bi-search display-3 text-burgundy"></i>
+                <h3 class="fw-bold mt-3">No products found</h3>
+                <p class="text-muted">
+                    Try changing your search or filters.
+                </p>
+                <a asp-controller="Shop"
+                   asp-action="Index"
+                   class="btn btn-ayora-primary">
+                    View All Products
+                </a>
+            </section>
+        }
+        else
+        {
+            <div class="row g-4">
+                @foreach (var product in Model.Products)
+                {
+                    <div class="col-sm-6 col-xl-4">
+                        <partial name="_ProductCard" model="product" />
+                    </div>
+                }
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <nav class="mt-5">
+                    <ul class="pagination justify-content-center flex-wrap">
+                        @for (var pageNumber = 1;
+                              pageNumber <= Model.TotalPages;
+                              pageNumber++)
+                        {
+                            <li class="page-item @(pageNumber == Model.Page ? "active" : "")">
+                                <a class="page-link rounded-pill mx-1"
+                                   asp-controller="Shop"
+                                   asp-action="Index"
+                                   asp-route-search="@Model.Search"
+                                   asp-route-category="@Model.Category"
+                                   asp-route-audience="@Model.Audience"
+                                   asp-route-season="@Model.Season"
+                                   asp-route-occasion="@Model.Occasion"
+                                   asp-route-productType="@Model.ProductType"
+                                   asp-route-fitType="@Model.FitType"
+                                   asp-route-size="@Model.Size"
+                                   asp-route-color="@Model.Color"
+                                   asp-route-minPrice="@Model.MinPrice"
+                                   asp-route-maxPrice="@Model.MaxPrice"
+                                   asp-route-inStockOnly="@Model.InStockOnly"
+                                   asp-route-saleOnly="@Model.SaleOnly"
+                                   asp-route-newArrivalsOnly="@Model.NewArrivalsOnly"
+                                   asp-route-sort="@Model.Sort"
+                                   asp-route-page="@pageNumber">
+                                    @pageNumber
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </nav>
+            }
+        }
+    </section>
+</div>
