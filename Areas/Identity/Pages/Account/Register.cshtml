@@ -1,0 +1,191 @@
+@page
+@model AyoraStyleHub.Areas.Identity.Pages.Account.RegisterModel
+
+@{
+    ViewData["Title"] = "Create Customer Account";
+}
+
+<section class="auth-shell">
+    <div class="row g-0">
+        <div class="col-lg-5">
+            <div class="auth-visual d-flex align-items-end p-4 p-lg-5">
+                <div>
+                    <p class="hero-eyebrow mb-2">
+                        Join AyoraStyleHub
+                    </p>
+                    <h1 class="hero-title mb-3">
+                        Your style starts here.
+                    </h1>
+                    <p class="text-white-50 mb-0">
+                        Save outfit ideas, choose your preferred sizes,
+                        receive sale alerts, and checkout with Cash on Delivery.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="p-4 p-lg-5">
+                <p class="hero-eyebrow text-burgundy mb-1">
+                    Customer Account
+                </p>
+                <h2 class="section-title mb-2">
+                    Create your account
+                </h2>
+                <p class="text-muted mb-4">
+                    Register to add products to your bag, save a style wishlist,
+                    buy outfits, and track orders.
+                </p>
+
+                <form method="post"
+                      asp-route-returnUrl="@Model.ReturnUrl">
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Input.FullName"
+                                   class="form-label fw-bold"></label>
+                            <input asp-for="Input.FullName"
+                                   class="form-control"
+                                   placeholder="Enter your full name" />
+                            <span asp-validation-for="Input.FullName"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Input.Email"
+                                   class="form-label fw-bold"></label>
+                            <input asp-for="Input.Email"
+                                   class="form-control"
+                                   placeholder="customer@example.com" />
+                            <span asp-validation-for="Input.Email"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Input.PhoneNumber"
+                                   class="form-label fw-bold"></label>
+                            <input asp-for="Input.PhoneNumber"
+                                   class="form-control"
+                                   placeholder="03xx-xxxxxxx" />
+                            <span asp-validation-for="Input.PhoneNumber"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Input.PreferredClothingSize"
+                                   class="form-label fw-bold"></label>
+                            <select asp-for="Input.PreferredClothingSize"
+                                    class="form-select">
+                                <option value="">Select size</option>
+                                <option>S</option>
+                                <option>M</option>
+                                <option>L</option>
+                                <option>XL</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Input.PreferredShoeSize"
+                                   class="form-label fw-bold"></label>
+                            <select asp-for="Input.PreferredShoeSize"
+                                    class="form-select">
+                                <option value="">Select size</option>
+                                <option>40</option>
+                                <option>41</option>
+                                <option>42</option>
+                                <option>43</option>
+                                <option>44</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label asp-for="Input.StylePreference"
+                                   class="form-label fw-bold"></label>
+                            <select asp-for="Input.StylePreference"
+                                    class="form-select">
+                                <option>Elegant</option>
+                                <option>Casual</option>
+                                <option>Formal</option>
+                                <option>Party</option>
+                                <option>Festive</option>
+                                <option>Minimal</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Input.Password"
+                                   class="form-label fw-bold"></label>
+                            <div class="input-group">
+                                <input asp-for="Input.Password"
+                                       id="registerPassword"
+                                       class="form-control"
+                                       placeholder="Create a strong password" />
+                                <button type="button"
+                                        class="btn btn-outline-secondary rounded-end"
+                                        onclick="togglePassword('registerPassword', this)">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Input.Password"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Input.ConfirmPassword"
+                                   class="form-label fw-bold"></label>
+                            <div class="input-group">
+                                <input asp-for="Input.ConfirmPassword"
+                                       id="registerConfirmPassword"
+                                       class="form-control"
+                                       placeholder="Repeat your password" />
+                                <button type="button"
+                                        class="btn btn-outline-secondary rounded-end"
+                                        onclick="togglePassword('registerConfirmPassword', this)">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Input.ConfirmPassword"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit"
+                                    class="btn btn-ayora-primary btn-lg w-100">
+                                <i class="bi bi-person-plus"></i>
+                                Create Customer Account
+                            </button>
+                        </div>
+
+                        <div class="col-12 text-center">
+                            Already have an account?
+                            <a asp-area="Identity"
+                               asp-page="/Account/Login"
+                               asp-route-returnUrl="@Model.ReturnUrl">
+                                Customer Login
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function togglePassword(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('i');
+            const isPassword = input.type === 'password';
+
+            input.type = isPassword ? 'text' : 'password';
+            icon.className = isPassword
+                ? 'bi bi-eye-slash'
+                : 'bi bi-eye';
+        }
+    </script>
+}

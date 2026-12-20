@@ -1,0 +1,132 @@
+@page
+@model AyoraStyleHub.Areas.Identity.Pages.Account.LoginModel
+
+@{
+    ViewData["Title"] = "Customer Login";
+}
+
+<section class="auth-shell">
+    <div class="row g-0">
+        <div class="col-lg-5">
+            <div class="auth-visual d-flex align-items-end p-4 p-lg-5">
+                <div>
+                    <p class="hero-eyebrow mb-2">
+                        Welcome Back
+                    </p>
+                    <h1 class="hero-title mb-3">
+                        Continue your style journey.
+                    </h1>
+                    <p class="text-white-50 mb-0">
+                        Login to manage your shopping bag, style wishlist,
+                        outfit orders, delivery addresses, and notifications.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="p-4 p-lg-5">
+                <p class="hero-eyebrow text-burgundy mb-1">
+                    Customer Login
+                </p>
+                <h2 class="section-title mb-2">
+                    Login to AyoraStyleHub
+                </h2>
+                <p class="text-muted mb-4">
+                    Customers and administrators can login with their
+                    registered email and password.
+                </p>
+
+                <form method="post"
+                      asp-route-returnUrl="@Model.ReturnUrl">
+                    <div asp-validation-summary="ModelOnly"
+                         class="text-danger mb-3"></div>
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label asp-for="Input.Email"
+                                   class="form-label fw-bold"></label>
+                            <input asp-for="Input.Email"
+                                   class="form-control"
+                                   placeholder="Enter your email" />
+                            <span asp-validation-for="Input.Email"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Input.Password"
+                                   class="form-label fw-bold"></label>
+                            <div class="input-group">
+                                <input asp-for="Input.Password"
+                                       id="loginPassword"
+                                       class="form-control"
+                                       placeholder="Enter your password" />
+                                <button type="button"
+                                        class="btn btn-outline-secondary rounded-end"
+                                        onclick="togglePassword('loginPassword', this)">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Input.Password"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="form-check form-switch">
+                                <input asp-for="Input.RememberMe"
+                                       class="form-check-input" />
+                                <label asp-for="Input.RememberMe"
+                                       class="form-check-label"></label>
+                            </div>
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit"
+                                    class="btn btn-ayora-primary btn-lg w-100">
+                                <i class="bi bi-box-arrow-in-right"></i>
+                                Login
+                            </button>
+                        </div>
+
+                        <div class="col-12">
+                            <div class="alert alert-light border rounded-4 mb-0">
+                                <strong>Admin account:</strong>
+                                admin@ayorastylehub.local
+                                <br />
+                                <small class="text-muted">
+                                    Use the password saved in User Secrets.
+                                </small>
+                            </div>
+                        </div>
+
+                        <div class="col-12 text-center">
+                            New customer?
+                            <a asp-area="Identity"
+                               asp-page="/Account/Register"
+                               asp-route-returnUrl="@Model.ReturnUrl">
+                                Create Customer Account
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        function togglePassword(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('i');
+            const isPassword = input.type === 'password';
+
+            input.type = isPassword ? 'text' : 'password';
+            icon.className = isPassword
+                ? 'bi bi-eye-slash'
+                : 'bi bi-eye';
+        }
+    </script>
+}
