@@ -1,0 +1,86 @@
+@model AyoraStyleHub.ViewModels.OrdersViewModel
+
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+        <p class="hero-eyebrow text-burgundy mb-1">
+            Order History
+        </p>
+        <h1 class="section-title mb-0">
+            My Orders
+        </h1>
+    </div>
+
+    <form asp-controller="Orders"
+          asp-action="Index"
+          method="get"
+          class="d-flex gap-2">
+        <select name="status"
+                asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.OrderStatus>()"
+                class="form-select">
+            <option value="">All statuses</option>
+        </select>
+        <button type="submit" class="btn btn-ayora-primary">
+            Filter
+        </button>
+    </form>
+</div>
+
+@if (!Model.Orders.Any())
+{
+    <section class="fashion-card p-5 text-center">
+        <i class="bi bi-receipt display-2 text-burgundy"></i>
+        <h3 class="fw-bold mt-3">No orders found</h3>
+        <p class="text-muted">
+            Your AyoraStyleHub orders will appear here.
+        </p>
+        <a asp-controller="Shop"
+           asp-action="Index"
+           class="btn btn-ayora-primary">
+            Start Shopping
+        </a>
+    </section>
+}
+else
+{
+    <div class="d-grid gap-3">
+        @foreach (var order in Model.Orders)
+        {
+            <article class="fashion-card p-4">
+                <div class="d-flex flex-wrap justify-content-between gap-3">
+                    <div>
+                        <h4 class="fw-bold mb-1">
+                            @order.OrderNumber
+                        </h4>
+                        <p class="text-muted mb-1">
+                            Placed @order.PlacedAt.ToLocalTime().ToString("dd MMM yyyy, hh:mm tt")
+                        </p>
+                        <p class="mb-0">
+                            @order.Items.Sum(item => item.Quantity)
+                            item(s) • Cash on Delivery •
+                            @(order.Payment?.Status.ToString() ?? "Pending")
+                        </p>
+                    </div>
+
+                    <div class="text-md-end">
+                        <span class="badge bg-light text-dark border mb-2">
+                            @order.Status
+                        </span>
+                        <div class="price">
+                            Rs. @order.TotalAmount.ToString("N0")
+                        </div>
+                        <a asp-controller="Orders"
+                           asp-action="Details"
+                           asp-route-id="@order.Id"
+                           class="btn btn-ayora-outline btn-sm mt-2">
+                            Track Order
+                        </a>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}
