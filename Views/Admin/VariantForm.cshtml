@@ -1,0 +1,117 @@
+@model AyoraStyleHub.ViewModels.VariantFormViewModel
+
+@{
+    ViewData["Title"] =
+        Model.Id.HasValue ? "Edit Variant" : "Add Variant";
+}
+
+<div class="mb-4">
+    <p class="hero-eyebrow text-burgundy mb-1">Admin Panel</p>
+    <h1 class="section-title mb-0">
+        @(Model.Id.HasValue ? "Edit Variant" : "Add Variant")
+    </h1>
+    <p class="text-muted">@Model.ProductName</p>
+</div>
+
+<partial name="_AdminNav" />
+
+<section class="fashion-card p-4 p-lg-5">
+    <form asp-controller="Admin"
+          asp-action="SaveVariant"
+          method="post"
+          enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ProductId" />
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Sku" class="form-label fw-bold"></label>
+                <input asp-for="Sku" class="form-control" />
+                <span asp-validation-for="Sku" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="Size" class="form-label fw-bold"></label>
+                <input asp-for="Size"
+                       class="form-control"
+                       placeholder="S, M, L, XL, 42..." />
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="Color" class="form-label fw-bold"></label>
+                <input asp-for="Color"
+                       class="form-control"
+                       placeholder="Black, Maroon, Gold..." />
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="ColorHex"
+                       class="form-label fw-bold"></label>
+                <input asp-for="ColorHex"
+                       type="color"
+                       class="form-control form-control-color w-100" />
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="StockQuantity"
+                       class="form-label fw-bold"></label>
+                <input asp-for="StockQuantity"
+                       type="number"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="PriceAdjustment"
+                       class="form-label fw-bold"></label>
+                <input asp-for="PriceAdjustment"
+                       type="number"
+                       step="0.01"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-3 d-flex align-items-end">
+                <div class="form-check form-switch">
+                    <input asp-for="IsActive"
+                           class="form-check-input" />
+                    <label asp-for="IsActive"
+                           class="form-check-label"></label>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ImageUrl"
+                       class="form-label fw-bold"></label>
+                <input asp-for="ImageUrl" class="form-control" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ImageFile"
+                       class="form-label fw-bold"></label>
+                <input asp-for="ImageFile"
+                       type="file"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       class="form-control" />
+            </div>
+
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <button type="submit"
+                        class="btn btn-ayora-primary btn-lg">
+                    <i class="bi bi-save"></i>
+                    Save Variant
+                </button>
+                <a asp-controller="Admin"
+                   asp-action="Variants"
+                   asp-route-productId="@Model.ProductId"
+                   class="btn btn-outline-secondary rounded-pill btn-lg">
+                    Cancel
+                </a>
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

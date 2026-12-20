@@ -1,0 +1,200 @@
+@model AyoraStyleHub.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="mb-4">
+    <p class="hero-eyebrow text-burgundy mb-1">Admin Panel</p>
+    <h1 class="section-title mb-0">AyoraStyleHub Dashboard</h1>
+</div>
+
+<partial name="_AdminNav" />
+
+<section class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon mb-3">
+                <i class="bi bi-cash-stack"></i>
+            </span>
+            <h2 class="fw-bold">
+                Rs. @Model.TotalSales.ToString("N0")
+            </h2>
+            <p class="text-muted mb-0">Delivered Sales</p>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon mb-3">
+                <i class="bi bi-receipt"></i>
+            </span>
+            <h2 class="fw-bold">@Model.TotalOrders</h2>
+            <p class="text-muted mb-0">
+                Total Orders • @Model.PendingOrders Pending
+            </p>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon mb-3">
+                <i class="bi bi-bag-heart"></i>
+            </span>
+            <h2 class="fw-bold">@Model.TotalProducts</h2>
+            <p class="text-muted mb-0">
+                Products • @Model.TotalVariants Variants
+            </p>
+        </article>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <article class="admin-stat h-100">
+            <span class="admin-stat-icon mb-3">
+                <i class="bi bi-people"></i>
+            </span>
+            <h2 class="fw-bold">@Model.TotalCustomers</h2>
+            <p class="text-muted mb-0">
+                Users • @Model.TotalCategories Categories
+            </p>
+        </article>
+    </div>
+</section>
+
+<div class="row g-4 align-items-start">
+    <section class="col-lg-7">
+        <section class="fashion-card p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h3 class="fw-bold mb-0">Recent Orders</h3>
+                <a asp-controller="Admin"
+                   asp-action="Orders"
+                   class="btn btn-ayora-outline btn-sm">
+                    View All
+                </a>
+            </div>
+
+            @if (!Model.RecentOrders.Any())
+            {
+                <p class="text-muted mb-0">No orders yet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Order</th>
+                                <th>Customer</th>
+                                <th>Status</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model.RecentOrders)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-controller="Orders"
+                                           asp-action="Details"
+                                           asp-route-id="@order.Id">
+                                            @order.OrderNumber
+                                        </a>
+                                    </td>
+                                    <td>@order.CustomerName</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            @order.Status
+                                        </span>
+                                    </td>
+                                    <td class="text-end fw-bold">
+                                        Rs. @order.TotalAmount.ToString("N0")
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <section class="fashion-card p-4">
+            <h3 class="fw-bold mb-3">Top Products</h3>
+
+            @if (!Model.TopProducts.Any())
+            {
+                <p class="text-muted mb-0">
+                    Delivered product sales will appear here.
+                </p>
+            }
+            else
+            {
+                <div class="d-grid gap-2">
+                    @foreach (var product in Model.TopProducts)
+                    {
+                        <div class="d-flex justify-content-between border rounded-4 p-3 bg-white">
+                            <span>
+                                <strong>@product.ProductName</strong>
+                                <small class="text-muted d-block">
+                                    @product.QuantitySold sold
+                                </small>
+                            </span>
+                            <strong class="text-burgundy">
+                                Rs. @product.Sales.ToString("N0")
+                            </strong>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </section>
+
+    <section class="col-lg-5">
+        <section class="fashion-card p-4 mb-4">
+            <h3 class="fw-bold mb-3">Order Status Report</h3>
+            <div class="d-grid gap-2">
+                @foreach (var status in Enum.GetValues<AyoraStyleHub.Models.OrderStatus>())
+                {
+                    <div class="d-flex justify-content-between border rounded-4 p-3 bg-white">
+                        <span>@status</span>
+                        <strong>
+                            @(Model.OrderStatusCounts.TryGetValue(status, out var count) ? count : 0)
+                        </strong>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="fashion-card p-4">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-exclamation-triangle text-warning"></i>
+                Low Stock Variants
+            </h3>
+
+            @if (!Model.LowStockVariants.Any())
+            {
+                <p class="text-muted mb-0">
+                    No low-stock variants.
+                </p>
+            }
+            else
+            {
+                <div class="d-grid gap-2">
+                    @foreach (var variant in Model.LowStockVariants)
+                    {
+                        <div class="d-flex justify-content-between gap-2 border rounded-4 p-3 bg-white">
+                            <span>
+                                <strong>@variant.Product.Name</strong>
+                                <small class="text-muted d-block">
+                                    @variant.DisplayName
+                                </small>
+                            </span>
+                            <span class="badge bg-danger align-self-start">
+                                @variant.StockQuantity left
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </section>
+</div>

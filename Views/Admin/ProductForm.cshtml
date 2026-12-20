@@ -1,0 +1,269 @@
+@model AyoraStyleHub.ViewModels.ProductFormViewModel
+
+@{
+    ViewData["Title"] =
+        Model.Id.HasValue ? "Edit Product" : "Add Product";
+}
+
+<div class="mb-4">
+    <p class="hero-eyebrow text-burgundy mb-1">Admin Panel</p>
+    <h1 class="section-title mb-0">
+        @(Model.Id.HasValue ? "Edit Product" : "Add Product")
+    </h1>
+</div>
+
+<partial name="_AdminNav" />
+
+<section class="fashion-card p-4 p-lg-5">
+    <form asp-controller="Admin"
+          asp-action="SaveProduct"
+          method="post"
+          enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="Sku" class="form-label fw-bold"></label>
+                <input asp-for="Sku" class="form-control" />
+                <span asp-validation-for="Sku" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-8">
+                <label asp-for="Name" class="form-label fw-bold"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Slug" class="form-label fw-bold"></label>
+                <input asp-for="Slug"
+                       class="form-control"
+                       placeholder="Leave blank to generate" />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="Brand" class="form-label fw-bold"></label>
+                <input asp-for="Brand" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label asp-for="CategoryId"
+                       class="form-label fw-bold"></label>
+                <select asp-for="CategoryId" class="form-select">
+                    <option value="">Select category</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id">
+                            @category.Name
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="ShortDescription"
+                       class="form-label fw-bold"></label>
+                <textarea asp-for="ShortDescription"
+                          class="form-control"
+                          rows="2"></textarea>
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description"
+                       class="form-label fw-bold"></label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="5"></textarea>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="Price" class="form-label fw-bold"></label>
+                <input asp-for="Price"
+                       type="number"
+                       step="0.01"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="DiscountPrice"
+                       class="form-label fw-bold"></label>
+                <input asp-for="DiscountPrice"
+                       type="number"
+                       step="0.01"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="StockQuantity"
+                       class="form-label fw-bold"></label>
+                <input asp-for="StockQuantity"
+                       type="number"
+                       class="form-control" />
+                <small class="text-muted">
+                    Variant stock overrides this when variants exist.
+                </small>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="SaleEndsAt"
+                       class="form-label fw-bold"></label>
+                <input asp-for="SaleEndsAt"
+                       type="datetime-local"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ImageUrl"
+                       class="form-label fw-bold"></label>
+                <input asp-for="ImageUrl" class="form-control" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ImageFile"
+                       class="form-label fw-bold"></label>
+                <input asp-for="ImageFile"
+                       type="file"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       class="form-control" />
+                <span asp-validation-for="ImageFile"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="Audience"
+                       class="form-label fw-bold"></label>
+                <select asp-for="Audience"
+                        asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FashionAudience>()"
+                        class="form-select"></select>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="Season"
+                       class="form-label fw-bold"></label>
+                <select asp-for="Season"
+                        asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FashionSeason>()"
+                        class="form-select"></select>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="Occasion"
+                       class="form-label fw-bold"></label>
+                <select asp-for="Occasion"
+                        asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FashionOccasion>()"
+                        class="form-select"></select>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="ProductType"
+                       class="form-label fw-bold"></label>
+                <select asp-for="ProductType"
+                        asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FashionProductType>()"
+                        class="form-select"></select>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="FitType"
+                       class="form-label fw-bold"></label>
+                <select asp-for="FitType"
+                        asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FitType>()"
+                        class="form-select"></select>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="FabricOrMaterial"
+                       class="form-label fw-bold"></label>
+                <input asp-for="FabricOrMaterial"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="MinimumOrderQuantity"
+                       class="form-label fw-bold"></label>
+                <input asp-for="MinimumOrderQuantity"
+                       type="number"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="MaximumOrderQuantity"
+                       class="form-label fw-bold"></label>
+                <input asp-for="MaximumOrderQuantity"
+                       type="number"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="SizeGuide"
+                       class="form-label fw-bold"></label>
+                <textarea asp-for="SizeGuide"
+                          class="form-control"
+                          rows="3"></textarea>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="CareInstructions"
+                       class="form-label fw-bold"></label>
+                <textarea asp-for="CareInstructions"
+                          class="form-control"
+                          rows="3"></textarea>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="form-check form-switch">
+                    <input asp-for="IsNewArrival"
+                           class="form-check-input" />
+                    <label asp-for="IsNewArrival"
+                           class="form-check-label"></label>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="form-check form-switch">
+                    <input asp-for="IsSale"
+                           class="form-check-input" />
+                    <label asp-for="IsSale"
+                           class="form-check-label"></label>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="form-check form-switch">
+                    <input asp-for="IsFeatured"
+                           class="form-check-input" />
+                    <label asp-for="IsFeatured"
+                           class="form-check-label"></label>
+                </div>
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+                <div class="form-check form-switch">
+                    <input asp-for="IsActive"
+                           class="form-check-input" />
+                    <label asp-for="IsActive"
+                           class="form-check-label"></label>
+                </div>
+            </div>
+
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <button type="submit"
+                        class="btn btn-ayora-primary btn-lg">
+                    <i class="bi bi-save"></i>
+                    Save Product
+                </button>
+                <a asp-controller="Admin"
+                   asp-action="Products"
+                   class="btn btn-outline-secondary rounded-pill btn-lg">
+                    Cancel
+                </a>
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

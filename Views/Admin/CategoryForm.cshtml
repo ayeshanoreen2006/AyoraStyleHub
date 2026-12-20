@@ -1,0 +1,122 @@
+@model AyoraStyleHub.ViewModels.CategoryFormViewModel
+
+@{
+    ViewData["Title"] =
+        Model.Id.HasValue ? "Edit Category" : "Add Category";
+}
+
+<div class="mb-4">
+    <p class="hero-eyebrow text-burgundy mb-1">Admin Panel</p>
+    <h1 class="section-title mb-0">
+        @(Model.Id.HasValue ? "Edit Category" : "Add Category")
+    </h1>
+</div>
+
+<partial name="_AdminNav" />
+
+<section class="fashion-card p-4 p-lg-5">
+    <form asp-controller="Admin"
+          asp-action="SaveCategory"
+          method="post"
+          enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3"></div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Name" class="form-label fw-bold"></label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="Slug" class="form-label fw-bold"></label>
+                <input asp-for="Slug"
+                       class="form-control"
+                       placeholder="Leave blank to generate" />
+            </div>
+
+            <div class="col-12">
+                <label asp-for="Description"
+                       class="form-label fw-bold"></label>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="3"></textarea>
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ImageUrl"
+                       class="form-label fw-bold"></label>
+                <input asp-for="ImageUrl" class="form-control" />
+            </div>
+
+            <div class="col-md-6">
+                <label asp-for="ImageFile"
+                       class="form-label fw-bold"></label>
+                <input asp-for="ImageFile"
+                       type="file"
+                       accept=".jpg,.jpeg,.png,.webp"
+                       class="form-control" />
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="IconClass"
+                       class="form-label fw-bold"></label>
+                <input asp-for="IconClass"
+                       class="form-control"
+                       placeholder="bi-handbag" />
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="ThemeColor"
+                       class="form-label fw-bold"></label>
+                <input asp-for="ThemeColor"
+                       type="color"
+                       class="form-control form-control-color w-100" />
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="Audience"
+                       class="form-label fw-bold"></label>
+                <select asp-for="Audience"
+                        asp-items="Html.GetEnumSelectList<AyoraStyleHub.Models.FashionAudience>()"
+                        class="form-select"></select>
+            </div>
+
+            <div class="col-md-3">
+                <label asp-for="DisplayOrder"
+                       class="form-label fw-bold"></label>
+                <input asp-for="DisplayOrder"
+                       type="number"
+                       class="form-control" />
+            </div>
+
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input asp-for="IsActive"
+                           class="form-check-input" />
+                    <label asp-for="IsActive"
+                           class="form-check-label"></label>
+                </div>
+            </div>
+
+            <div class="col-12 d-flex flex-wrap gap-2">
+                <button type="submit"
+                        class="btn btn-ayora-primary btn-lg">
+                    <i class="bi bi-save"></i>
+                    Save Category
+                </button>
+                <a asp-controller="Admin"
+                   asp-action="Categories"
+                   class="btn btn-outline-secondary rounded-pill btn-lg">
+                    Cancel
+                </a>
+            </div>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
