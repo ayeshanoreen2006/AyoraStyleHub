@@ -1,26 +1,184 @@
-﻿@using Microsoft.AspNetCore.Identity
-@inject SignInManager<IdentityUser> SignInManager
-@inject UserManager<IdentityUser> UserManager
+﻿@using AyoraStyleHub.Data
+@using AyoraStyleHub.Models
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
 
-<ul class="navbar-nav">
-@if (SignInManager.IsSignedIn(User))
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject ApplicationDbContext DbContext
+
+@{
+    ApplicationUser? currentUser = null;
+    CustomerProfile? profile = null;
+    var isAdmin = false;
+
+    if (SignInManager.IsSignedIn(User))
+    {
+        currentUser = await UserManager.GetUserAsync(User);
+
+        if (currentUser is not null)
+        {
+            isAdmin = await UserManager.IsInRoleAsync(
+                currentUser,
+                "Admin");
+
+            profile = await DbContext.CustomerProfiles
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item =>
+                    item.UserId == currentUser.Id);
+        }
+    }
+}
+
+@if (currentUser is not null)
 {
-    <li class="nav-item">
-        <a  class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity?.Name!</a>
-    </li>
-    <li class="nav-item">
-        <form  class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-            <button  type="submit" class="nav-link btn btn-link text-dark">Logout</button>
-        </form>
-    </li>
+    <div class="dropdown">
+        <button class="btn account-button dropdown-toggle"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+            @if (!string.IsNullOrWhiteSpace(profile?.ProfileImageUrl))
+            {
+                <img src="@profile.ProfileImageUrl"
+                     alt="@currentUser.FullName"
+                     class="navbar-profile-image" />
+            }
+            else
+            {
+                <span class="navbar-profile-initial">
+                    @currentUser.FullName[..1].ToUpperInvariant()
+                </span>
+            }
+
+            <span class="profile-name">
+                @currentUser.FullName
+            </span>
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+            <li>
+                <span class="dropdown-item-text">
+                    <strong>@currentUser.FullName</strong>
+                    <br />
+                    <small class="text-muted">
+                        @(isAdmin ? "Admin Account" : "Customer Account")
+                    </small>
+                </span>
+            </li>
+
+            <li><hr class="dropdown-divider" /></li>
+
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="Account"
+                   asp-action="Profile">
+                    <i class="bi bi-person"></i> My Profile
+                </a>
+            </li>
+
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="Orders"
+                   asp-action="Index">
+                    <i class="bi bi-bag-check"></i> My Orders
+                </a>
+            </li>
+
+            <li>
+                <a class="dropdown-item"
+                   asp-controller="Wishlist"
+                   asp-action="Index">
+                    <i class="bi bi-heart"></i> Style Wishlist
+                </a>
+            </li>
+
+            @if (isAdmin)
+            {
+                <li>
+                    <a class="dropdown-item"
+                       asp-controller="Admin"
+                       asp-action="Index">
+                        <i class="bi bi-speedometer2"></i> Admin Panel
+                    </a>
+                </li>
+            }
+
+            <li><hr class="dropdown-divider" /></li>
+
+            <li>
+                <span class="dropdown-item-text text-muted small">
+                    Switch Account
+                </span>
+            </li>
+
+            <li>
+                <a class="dropdown-item"
+                   asp-area="Identity"
+                   asp-page="/Account/Login">
+                    <i class="bi bi-shield-lock"></i> Admin Login
+                </a>
+            </li>
+
+            <li>
+                <a class="dropdown-item"
+                   asp-area="Identity"
+                   asp-page="/Account/Login">
+                    <i class="bi bi-person-check"></i> Customer Login
+                </a>
+            </li>
+
+            <li><hr class="dropdown-divider" /></li>
+
+            <li>
+                <form asp-area="Identity"
+                      asp-page="/Account/Logout"
+                      asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })"
+                      method="post">
+                    <button type="submit"
+                            class="dropdown-item text-danger">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </div>
 }
 else
 {
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Register">Register</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-dark" asp-area="Identity" asp-page="/Account/Login">Login</a>
-    </li>
+    <div class="dropdown">
+        <button class="btn account-button dropdown-toggle"
+                type="button"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+            <i class="bi bi-person-circle"></i>
+            <span>Account</span>
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+            <li>
+                <a class="dropdown-item"
+                   asp-area="Identity"
+                   asp-page="/Account/Login">
+                    <i class="bi bi-shield-lock"></i> Admin Login
+                </a>
+            </li>
+
+            <li>
+                <a class="dropdown-item"
+                   asp-area="Identity"
+                   asp-page="/Account/Login">
+                    <i class="bi bi-person-check"></i> Customer Login
+                </a>
+            </li>
+
+            <li>
+                <a class="dropdown-item"
+                   asp-area="Identity"
+                   asp-page="/Account/Register">
+                    <i class="bi bi-person-plus"></i>
+                    Create Customer Account
+                </a>
+            </li>
+        </ul>
+    </div>
 }
-</ul>
